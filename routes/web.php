@@ -82,6 +82,9 @@ Route::controller(StockController::class)->middleware('auth')->group(function(){
 });
 
 
+
+// changes 
+
 // Route::controller(SaleController::class)->middleware('auth')->group(function () {
 //     Route::get('/sales', 'index')->name('sales.index');
 //     Route::post('/sales', 'store')->name('sales.store');
