@@ -7,6 +7,8 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Redirect;
 use App\Http\Controllers\ManageInventoryController;
+use App\Http\Controllers\ManageProductsController;
+use App\Http\Controllers\SaleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -129,4 +131,29 @@ Route::controller(ManageInventoryController::class)->middleware('auth')->group(f
     Route::delete('/manage-inventory/supplier/delete/{id}', 'deleteSupplier')->name('inventory.deleteSupplier');
 
     Route::get('/manage-inventory/logs', 'viewLogs')->name('inventory.logs');
+});
+
+
+
+Route::controller(ManageProductsController::class)->middleware('auth')->group(function () {
+    Route::get('/manage-products', 'index')->name('products.index');
+
+    // product basic CRUD
+    Route::post('/manage-products/product/add', 'store')->name('products.store');
+    Route::put('/manage-products/product/update/{id}', 'update')->name('products.update');
+    Route::delete('/manage-products/product/delete/{id}', 'destroy')->name('products.destroy');
+
+    // product requirements (recipe)
+    Route::post('/manage-products/requirement/add', 'addRequirement')->name('products.req.add');
+    Route::put('/manage-products/requirement/update/{id}', 'updateRequirement')->name('products.req.update');
+    Route::delete('/manage-products/requirement/delete/{id}', 'deleteRequirement')->name('products.req.delete');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/sales/create', [SaleController::class, 'index'])->name('sales.create');
+    Route::post('/sales/add', [SaleController::class, 'addToSale'])->name('sales.add');
+    Route::post('/sales/remove/{index}', [SaleController::class, 'removeFromSale'])->name('sales.remove');
+    Route::post('/sales/reset', [SaleController::class, 'resetTransaction'])->name('sales.reset');
+    Route::post('/sales/complete', [SaleController::class, 'completeSale'])->name('sales.complete');
+    Route::get('/sales/history', [SaleController::class, 'history'])->name('sales.history'); // optional
 });

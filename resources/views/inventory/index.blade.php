@@ -53,7 +53,7 @@
     <div class="card-header bg-white d-flex align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Inventory Items Table</h6>
         <button class="btn btn-dark btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addItemModal">
-           Add Item
+           + Add Item
         </button>
     </div>
     <div class="card-body">
@@ -217,7 +217,7 @@
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Inventory Batch Items Table</h6>
         <button class="btn btn-dark btn-sm px-2" data-bs-toggle="modal" data-bs-target="#addBatchModal">
-           Add Batch Item
+           + Add Batch Item
         </button>
     </div>
 
@@ -330,7 +330,7 @@
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Supplier Details Table</h6>
         <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
-        <i class="bi bi-plus-lg me-1"></i>Add New Supplier
+        + Add New Supplier
     </button>
     </div>
     <div class="card-body">
