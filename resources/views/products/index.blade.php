@@ -5,32 +5,32 @@
 
 <div class="container-fluid">
   <h3 class="mb-1 pt-2 font-weight-bold">Manage Products</h3>
-  <p class="text-muted">Manage and their recipes</p>
+  <p class="text-muted">Welcome to this beautiful panel.</p>
 
   {{-- Summary cards --}}
   <div class="row mb-4 g-3">
     <div class="col-md-3">
       <div class="card p-3">
-        <small>Total Products</small>
-        <h4 class="m-0">{{ $totalProducts }}</h4>
+        <h6 class="text-success">Total Products</h6>
+        <h4 class="m-0 text-success">{{ $totalProducts }}</h4>
       </div>
     </div>
     <div class="col-md-3">
       <div class="card p-3">
-        <small>Avg Profit Margin</small>
-        <h4 class="m-0">{{ number_format($avgProfitMargin,2) }}%</h4>
+        <h6 class="text-success">Avg Profit Margin</h6>
+        <h4 class="m-0 text-success">{{ number_format($avgProfitMargin,2) }}%</h4>
       </div>
     </div>
     <div class="col-md-3">
       <div class="card p-3">
-        <small>Available Products</small>
-        <h4 class="m-0">{{ $availableProducts }}</h4>
+        <h6 class="text-success">Available Products</small>
+        <h4 class="m-0 text-success">{{ $availableProducts }}</h4>
       </div>
     </div>
     <div class="col-md-3">
       <div class="card p-3">
-        <small>Unavailable Products</small>
-        <h4 class="m-0">{{ $unavailableProducts }}</h4>
+        <h6 class="text-danger">Unavailable Products</h6>
+        <h4 class="m-0 text-danger">{{ $unavailableProducts }}</h4>
       </div>
     </div>
   </div>
@@ -232,16 +232,16 @@
         <div class="modal-body">
           <div class="mb-2">
             <label class="form-label">Name</label>
-            <input name="name" class="form-control" required>
+            <input name="name" class="form-control" placeholder="Product Name" required>
           </div>
           <div class="mb-2 row">
             <div class="col">
               <label class="form-label">Price</label>
-              <input type="number" step="0.01" name="price" class="form-control" required>
+              <input type="number" step="0.01" name="price" placeholder="Product Price" class="form-control" required>
             </div>
             <div class="col">
               <label class="form-label">Cost</label>
-              <input type="number" step="0.01" name="cost" class="form-control" required>
+              <input type="number" step="0.01" name="cost" placeholder="Product Cost" class="form-control" required>
             </div>
           </div>
           {{-- create only allows "Available" --}}
@@ -285,7 +285,7 @@
           </div>
           <div class="mb-2">
             <label class="form-label">Quantity Used</label>
-            <input type="number" step="0.001" name="quantity_used" class="form-control" required>
+            <input type="number" step="0.001" name="quantity_used" placeholder="Quantity Used" class="form-control" required>
           </div>
         </div>
         <div class="modal-footer">
@@ -296,7 +296,6 @@
     </div>
   </div>
 </div>
-
 
 @endsection
 
@@ -347,7 +346,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const selected = this.options[this.selectedIndex];
       currentStock = parseFloat(selected.getAttribute('data-stock')) || 0;
       const unit = selected.getAttribute('data-unit') || '';
-      
+
       if (currentStock) {
         stockInfo.style.display = 'block';
         availableStock.textContent = currentStock.toFixed(2);

@@ -35,7 +35,7 @@ class ManageProductsController extends Controller
         ));
     }
 
-    // 🔹 Store New Product (default status = Available)
+    // Store New Product ( for default status = Available)
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -59,10 +59,10 @@ class ManageProductsController extends Controller
             return response()->json(['success' => true, 'product' => $product]);
         }
 
-        return redirect()->back()->with('success', '✅ Product added successfully!');
+        return redirect()->back()->with('success', 'Product added successfully!');
     }
 
-    // 🔹 Update Product (available or discontinued only)
+    // Update Product ( for available or discontinued only)
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
@@ -85,23 +85,20 @@ class ManageProductsController extends Controller
             return response()->json(['success' => true, 'product' => $product]);
         }
 
-        return redirect()->back()->with('success', '✅ Product updated successfully!');
+        return redirect()->back()->with('success', 'Product updated successfully!');
     }
 
-    // 🔹 Delete Product
+    // Delete Product
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
         $product->delete();
 
-        return redirect()->back()->with('success', '🗑️ Product deleted successfully!');
+        return redirect()->back()->with('success', 'Product deleted successfully!');
     }
 
-    // ================================
     // REQUIREMENTS CRUD
-    // ================================
-
-    // 🔹 Add Requirement
+    // Add Requirement
     public function addRequirement(Request $request)
     {
         $validated = $request->validate([
@@ -126,10 +123,10 @@ class ManageProductsController extends Controller
             return response()->json(['success' => true, 'requirement' => $req]);
         }
 
-        return redirect()->back()->with('success', '✅ Requirement added successfully!');
+        return redirect()->back()->with('success', 'Requirement added successfully!');
     }
 
-    // 🔹 Update Requirement
+    // Update Requirement
     public function updateRequirement(Request $request, $id)
     {
         $req = ProductRequirement::findOrFail($id);
@@ -149,10 +146,10 @@ class ManageProductsController extends Controller
             return response()->json(['success' => true, 'requirement' => $req]);
         }
 
-        return redirect()->back()->with('success', '✅ Requirement updated successfully!');
+        return redirect()->back()->with('success', 'Requirement updated successfully!');
     }
 
-    // 🔹 Delete Requirement
+    // Delete Requirement
     public function deleteRequirement($id)
     {
         $req = ProductRequirement::findOrFail($id);
@@ -163,6 +160,6 @@ class ManageProductsController extends Controller
             $product->refreshAvailability();
         }
 
-        return redirect()->back()->with('success', '🗑️ Requirement deleted successfully!');
+        return redirect()->back()->with('success', 'Requirement deleted successfully!');
     }
 }

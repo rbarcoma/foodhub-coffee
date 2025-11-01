@@ -3,16 +3,15 @@
 
 @section('content')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-{{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> --}}
 
-<p class="text-muted">Manage your inventory items</p>
-
+<h3 class="mb-1 pt-2 font-weight-bold">Manage Inventory</h3>
+<p class="text-muted">Welcome to this beautiful panel.</p>
 
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
             <div class="card-body">
-                <h6>Total Inventory Value</h6>
+                <h6 class="text-success">Total Inventory Value</h6>
                 <h4 class="fw-bold text-success">₱ {{ number_format($totalValue, 2) }}</h4>
                 <i class="bi bi-graph-up text-secondary"></i>
             </div>
@@ -21,8 +20,8 @@
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
             <div class="card-body">
-                <h6>Total Available Items</h6>
-                <h4 class="fw-bold">{{ $availableItems }}</h4>
+                <h6 class="text-success">Total Available Items</h6>
+                <h4 class="fw-bold text-success">{{ $availableItems }}</h4>
                 <i class="bi bi-box text-secondary"></i>
             </div>
         </div>
@@ -30,7 +29,7 @@
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
             <div class="card-body">
-                <h6>Low Stock Items</h6>
+                <h6 class="text-warning">Low Stock Items</h6>
                 <h4 class="fw-bold text-warning">{{ $lowStock }}</h4>
                 <i class="bi bi-exclamation-triangle text-secondary"></i>
             </div>
@@ -39,7 +38,7 @@
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
             <div class="card-body">
-                <h6>Out of Stock Items</h6>
+                <h6 class="text-danger">Out of Stock Items</h6>
                 <h4 class="fw-bold text-danger">{{ $outStock }}</h4>
                 <i class="bi bi-x-circle text-secondary"></i>
             </div>
@@ -99,8 +98,7 @@
                             <!-- EDIT -->
                             <button class="btn btn-sm btn-outline-primary"
                                     data-bs-toggle="modal"
-                                    data-bs-target="#editItemModal{{ $item->id }}">
-                                EDIT
+                                    data-bs-target="#editItemModal{{ $item->id }}"> EDIT
                             </button>
 
                             <!-- DELETE -->
@@ -116,6 +114,22 @@
                             </form>
                         </td>
                     </tr>
+
+                    {{-- <button type="button" class="btn btn-sm btn-outline-primary needs-password"
+                                data-action="edit" data-target="#editItemModal{{ $item->id }}">
+                                EDIT
+                            </button>
+                            <!-- DELETE -->
+                            <form action="{{ route('inventory.deleteItem', $item->id) }}"
+                                method="POST" class="needs-password d-inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this item?')">
+                                    DELETE
+                                </button>
+                            </form> --}}
 
                     <!-- EDIT MODAL -->
                     <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
@@ -149,21 +163,12 @@
 
                                         <div class="mb-3">
                                             <label class="form-label">Total Stock</label>
-                                            <input type="number" name="total_stock" value="{{ $item->total_stock }}" class="form-control" required>
+                                            <input type="number" name="total_stock" value="{{ $item->total_stock }}" class="form-control" required disabled>
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label">Reorder Level</label>
                                             <input type="number" name="reorder_level" value="{{ $item->reorder_level }}" class="form-control" min="1" required>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label">Status</label>
-                                            <select name="status" class="form-select">
-                                                <option value="Available" {{ $item->status === 'Available' ? 'selected' : '' }}>Available</option>
-                                                <option value="Low Stock" {{ $item->status === 'Low Stock' ? 'selected' : '' }}>Low Stock</option>
-                                                <option value="Out of Stock" {{ $item->status === 'Out of Stock' ? 'selected' : '' }}>Out of Stock</option>
-                                            </select>
                                         </div>
                                     </div>
 
@@ -182,33 +187,34 @@
 </div>
 
 {{-- Most Used Stocks --}}
-<div class="card shadow-sm mb-4 border-0">
-  <div class="card-body">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <h6 class="fw-bold m-0">Most Used Stocks</h6>
-      <i class="bi bi-graph-up-arrow fs-5 text-success"></i>
-    </div>
 
-    @if($mostUsed->isEmpty())
-      <p class="text-muted mb-0">No usage data yet...</p>
-    @else
-      <div class="table-responsive" style="white-space: nowrap;">
-        <div class="d-flex flex-row ">
-          @foreach ($mostUsed->chunk(5) as $chunk)
-            <div class="ml-7 pl-3"> {{-- 👈 added space between columns --}}
-              @foreach ($chunk as $index => $m)
-                <div class="small mb-2"> {{-- 👈 slight spacing between items --}}
-                  <span class="fw-semibold">{{ $loop->parent->index * 5 + $loop->iteration }}.</span>
-                  <span>{{ $m->item->item_category ?? 'Unknown' }}</span>
-                  <span class="text-muted">— {{ $m->total_quantity }} used</span>
-                </div>
-              @endforeach
-            </div>
-          @endforeach
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold m-0 font-weight-bold">Stock Availability</h6>
+            <i class="bi bi-graph-up-arrow fs-5 text-success"></i>
         </div>
-      </div>
-    @endif
-  </div>
+
+        @if($mostUsed->isEmpty())
+            <p class="text-muted mb-0">No usage data yet...</p>
+        @else
+        <div class="table-responsive" style="white-space: nowrap;">
+            <div class="d-flex flex-row ">
+            @foreach ($mostUsed->chunk(5) as $chunk)
+                <div class="ml-7 pl-3">
+                    @foreach ($chunk as $index => $m)
+                        <div class="small mb-2">
+                            <span class="fw-semibold">{{ $loop->parent->index * 5 + $loop->iteration }}.</span>
+                            <span>{{ $m->item->item_category ?? 'Unknown' }}</span>
+                            <span class="text-muted">— {{ $m->total_quantity }} used</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+            </div>
+        </div>
+        @endif
+    </div>
 </div>
 
 {{-- Inventory Batch Items Table --}}
@@ -226,7 +232,7 @@
             <thead class="table-light">
                 <tr>
                     <th>Item Category</th>
-                    <th>Title</th>
+                    <th>Branch Title</th>
                     <th>Quantity</th>
                     <th>Unit Cost</th>
                     <th>Supplier</th>
@@ -280,7 +286,7 @@
 
                                         <div class="modal-body">
                                             <div class="mb-3">
-                                                <label class="form-label">Batch Title</label>
+                                                <label class="form-label">Branch Title</label>
                                                 <input type="text" name="title" value="{{ $batch->title }}" class="form-control" required>
                                             </div>
 
@@ -319,7 +325,7 @@
                             </div>
                         </div>
                     @endforeach
-                </tbody>
+            </tbody>
         </table>
     </div>
 </div>
@@ -406,143 +412,155 @@
      {{-- ADD INVENTORY ITEM MODAL --}}
 
 <div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="addItemModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-sm">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="addItemModalLabel">Add Inventory Item</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-    <form action="{{ route('inventory.addItem') }}" method="POST">
-        @csrf
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Item Category</label>
-            <input type="text" name="item_category" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Type</label>
-            <input type="text" name="type" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Quantity Unit</label>
-            <input type="text" name="quantity_unit" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Total Stock</label>
-            <input type="number" name="total_stock" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Reorder Level</label>
-            <input type="number" name="reorder_level" class="form-control" min="1" value="5" required>
-          </div>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="addItemModalLabel">Add Inventory Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ route('inventory.addItem') }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Item Category</label>
+                        <input type="text" name="item_category" class="form-control" placeholder="Item Category" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type</label>
+                        <input type="text" name="type" class="form-control" placeholder="Type of Product" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity Unit</label>
+                        <input type="text" name="quantity_unit" class="form-control" placeholder="Quantity of Product" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Total Stock</label>
+                        <input type="number" name="total_stock" class="form-control" placeholder="Total Stock" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reorder Level</label>
+                        <input type="number" name="reorder_level" class="form-control" min="1" value="5" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dark">Save Item</button>
+                </div>
+            </form>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-dark">Save Item</button>
-        </div>
-      </form>
     </div>
-  </div>
 </div>
 
-     {{-- ADD INVENTORY BATCH MODAL --}}
-
+    {{-- ADD INVENTORY BATCH MODAL --}}
 <div class="modal fade" id="addBatchModal" tabindex="-1" aria-labelledby="addBatchModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-sm">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="addBatchModalLabel">Add Inventory Batch Item</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-        <form action="{{ route('inventory.addBatch') }}" method="POST">
-            @csrf
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Select Item</label>
-                    <select name="item_id" class="form-select" required>
-                        @foreach ($items as $item)
-                            <option value="{{ $item->id }}">{{ $item->item_category }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Batch Title</label>
-                    <input type="text" name="title" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Quantity</label>
-                    <input type="number" name="quantity" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Unit Cost (₱)</label>
-                    <input type="number" name="unit_cost" class="form-control" step="0.01" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Supplier</label>
-                    <input type="text" name="supplier" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Obtained Date</label>
-                    <input type="date" name="obtained_date" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Expiry Date</label>
-                    <input type="date" name="expiry_date" class="form-control" required>
-                </div>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="addBatchModalLabel">Add Inventory Batch Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-dark">Save Batch</button>
-            </div>
-        </form>
+            <form action="{{ route('inventory.addBatch') }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Item Category</label>
+                        <select name="item_id" class="form-select" required>
+                            @foreach ($items as $item)
+                                <option value="{{ $item->id }}">{{ $item->item_category }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Branch Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Enter batch title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" class="form-control" min="1" placeholder="Quantity of Product" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Unit Cost (₱)</label>
+                        <input type="number" step="0.01" name="unit_cost" class="form-control" placeholder="Unit Cost of Product" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Supplier</label>
+                        <input type="text" name="supplier" class="form-control" placeholder="Enter supplier name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Obtained Date</label>
+                        <input type="date" name="obtained_date" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="date" name="expiry_date" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dark">Save Batch</button>
+                </div>
+            </form>
+        </div>
     </div>
-  </div>
 </div>
 
-{{-- ==========================
-     ADD SUPPLIER MODAL
-========================== --}}
+
+
+    {{-- ADD SUPPLIER MODAL --}}
+
 <div class="modal fade" id="addSupplierModal" tabindex="-1" aria-labelledby="addSupplierModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-sm">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="addSupplierModalLabel">Add New Supplier</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-        <form action="{{ route('inventory.addSupplier') }}" method="POST">
-            @csrf
-            <div class="modal-body">
-                <div class="mb-3">
-                <label class="form-label">Company Name</label>
-                <input type="text" name="company_name" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                <label class="form-label">Contact</label>
-                <input type="text" name="contact" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                <label class="form-label">Address</label>
-                <textarea name="address" class="form-control" rows="2"></textarea>
-                </div>
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="addSupplierModalLabel">Add New Supplier</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-dark">Save Supplier</button>
-            </div>
-        </form>
+            <form action="{{ route('inventory.addSupplier') }}" method="POST">
+    @csrf
+    <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label">Company Name</label>
+            <select name="name" class="form-select" required>
+                @php
+                    $uniqueSuppliers = $batches->pluck('supplier')->filter()->unique();
+                @endphp
+                @foreach ($uniqueSuppliers as $supplierName)
+                    <option value="{{ $supplierName }}">{{ $supplierName }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Contact</label>
+            <input type="text" name="contact" class="form-control" placeholder="Contact Number" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="Email" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Address</label>
+            <textarea name="address" class="form-control" placeholder="Address" rows="2"></textarea>
+        </div>
     </div>
-  </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-dark">Save Supplier</button>
+    </div>
+</form>
+
+        </div>
+    </div>
 </div>
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // ✅ Add Item
+    // Add Item
     const addItemForm = document.getElementById('addItemForm');
     if (addItemForm) {
         addItemForm.addEventListener('submit', function(e) {
@@ -561,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ✅ Add Batch
+    // Add Batch
     const addBatchForm = document.getElementById('addBatchForm');
     if (addBatchForm) {
         addBatchForm.addEventListener('submit', function(e) {
@@ -573,14 +591,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }).then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    alert('✅ Batch added successfully!');
+                    alert('Batch added successfully!');
                     location.reload();
                 }
             });
         });
     }
 
-    // ✅ Add Supplier
+    // Add Supplier
     const addSupplierForm = document.getElementById('addSupplierForm');
     if (addSupplierForm) {
         addSupplierForm.addEventListener('submit', function(e) {
@@ -599,7 +617,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ✅ Most Used Stocks Chart
+    // Most Used Stocks Chart
     const ctx = document.getElementById('mostUsedChart');
     if (ctx) {
         const labels = @json($mostUsed->pluck('item.item_category'));
@@ -632,6 +650,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
-
 
 @endsection

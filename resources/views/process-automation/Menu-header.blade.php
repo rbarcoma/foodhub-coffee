@@ -94,7 +94,6 @@
                     </td>
                 </tr>
 
-
                 <!-- EDIT MODAL -->
                 <div class="modal fade" id="exampleModal{{ $headers->id }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div class="modal-dialog  modal-lg modal-dialog-centered">
@@ -107,40 +106,32 @@
                             <form action="{{ route('menu-header.update', $headers->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')
-
                                 <div class="mb-3">
-                                    <label for="formGroupExampleInput" class="form-label">Name</label>
-                                    <input type="text" class="form-control" id="formGroupExampleInput" placeholder="Please inpute header name" required name="name" value="{{ $headers->name }}">
-                                </div>
+                                        <label for="formGroupExampleInput" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="formGroupExampleInput" placeholder="Please inpute header name" required name="name" value="{{ $headers->name }}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="formGroupExampleInput" class="form-label">Menus</label>
+                                        @foreach ($menuItem as $menuItems)
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    value="{{ $menuItems->id }}"
+                                                    id="checkDefault{{ $headers->id }}-{{ $menuItems->id }}"
+                                                    name="menus[]"
+                                                    @if(is_array($headers->menu_ids) && in_array($menuItems->id, $headers->menu_ids)) checked @endif>
 
-                                <div class="mb-3">
-                                    <label for="formGroupExampleInput" class="form-label">Menus</label>
-
-
-
-                            @foreach ($menuItem as $menuItems)
-                                <div class="form-check">
-                                    <input class="form-check-input"
-                                        type="checkbox"
-                                        value="{{ $menuItems->id }}"
-                                        id="checkDefault{{ $headers->id }}-{{ $menuItems->id }}"
-                                        name="menus[]"
-                                        @if(is_array($headers->menu_ids) && in_array($menuItems->id, $headers->menu_ids)) checked @endif>
-
-                                    <label class="form-check-label" for="checkDefault{{ $headers->id }}-{{ $menuItems->id }}">
-                                        {{ $menuItems->name }}
-                                    </label>
-                                </div>
-                            @endforeach
-
-
-                                </div>
-
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Save changes</button>
-                        </div>
+                                                <label class="form-check-label" for="checkDefault{{ $headers->id }}-{{ $menuItems->id }}">
+                                                    {{ $menuItems->name }}
+                                                </label>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-primary">Save changes</button>
+                                    </div>
                         </form>
                         </div>
                     </div>

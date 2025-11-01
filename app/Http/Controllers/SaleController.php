@@ -6,53 +6,71 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleItem;
-use App\Models\InventoryItem; // used to update stock via product requirements
+use App\Models\InventoryItem;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 use DB;
+use PDF;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\SalesExport;
 
 class SaleController extends Controller
 {
-    // show create sale page
-    public function index()
+
+    public function index(Request $request)
     {
-        // ✅ 1. Get available products (excluding discontinued)
-        $products = \App\Models\Product::where('status', '!=', 'Discontinued')->get();
+        $products = Product::where('status', '!=', 'Discontinued')->get();
 
-        // ✅ 2. Get session cart
+        // Get cart and totals
         $cart = session()->get('sale_cart', []);
-
-        // ✅ 3. Compute sale summary totals
         $totalProducts = collect($cart)->sum('quantity');
         $totalAmount = collect($cart)->sum('subtotal');
-        $totalCost = collect($cart)->sum(function($item) {
-            return ($item['cost'] ?? 0) * $item['quantity'];
-        });
+        $totalCost = collect($cart)->sum(fn($i) => ($i['cost'] ?? 0) * $i['quantity']);
 
-        // ✅ 4. Fetch recent completed sales for Daily Sale History Table
-        $sales = \App\Models\Sale::with('user')->latest()->take(10)->get();
+        $query = Sale::with('user')->latest();
 
-        // ✅ 5. Compute summary card data (Daily Summary)
-        $totalSales = $sales->count(); // total number of sales
-        $totalGross = $sales->sum('total_amount'); // total gross amount
-        $topSelling = \DB::table('sale_items')
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('sale_code', 'like', "%{$search}%")
+                ->orWhere('total_amount', 'like', "%{$search}%")
+                ->orWhere('profit', 'like', "%{$search}%")
+                ->orWhereHas('user', function ($u) use ($search) {
+                    $u->where('name', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        $perPage = $request->input('per_page', 10);
+
+        // Filter (daily/monthly/yearly)
+        if ($request->filled('filter')) {
+            if ($request->filter === 'daily') {
+                $query->whereDate('sale_date', now()->toDateString());
+            } elseif ($request->filter === 'monthly') {
+                $query->whereMonth('sale_date', now()->month);
+            } elseif ($request->filter === 'yearly') {
+                $query->whereYear('sale_date', now()->year);
+            }
+        }
+
+        // Apply pagination
+        $sales = $query->paginate($perPage)->appends($request->query());
+
+        // Global stats
+        $totalSales = Sale::count();
+        $totalGross = Sale::sum('total_amount');
+        $topSelling = DB::table('sale_items')
             ->join('products', 'sale_items.product_id', '=', 'products.id')
-            ->select('products.name', \DB::raw('SUM(sale_items.quantity) as total_sold'))
+            ->select('products.name', DB::raw('SUM(sale_items.quantity) as total_sold'))
             ->groupBy('products.id', 'products.name')
             ->orderByDesc('total_sold')
             ->take(3)
             ->get();
 
-        // ✅ 6. Return everything to sales.create view
         return view('sales.create', compact(
-            'products',
-            'cart',
-            'totalProducts',
-            'totalAmount',
-            'totalCost',
-            'sales',
-            'totalSales',
-            'totalGross',
-            'topSelling'
+            'products', 'cart', 'totalProducts', 'totalAmount', 'totalCost',
+            'sales', 'totalSales', 'totalGross', 'topSelling'
         ));
     }
 
@@ -70,7 +88,6 @@ class SaleController extends Controller
 
         $cart = session()->get('sale_cart', []);
 
-        // if product exists in cart, increase quantity
         $found = false;
         foreach ($cart as &$item) {
             if ($item['product_id'] == $product->id) {
@@ -139,13 +156,14 @@ class SaleController extends Controller
                 'total_amount' => $totalAmount,
                 'total_cost' => $totalCost,
                 'profit' => $totalAmount - $totalCost,
-                'sale_date' => now()->toDateString(),
-                'sale_time' => now()->toTimeString(),
+                'sale_date' => Carbon::now('Asia/Manila')->toDateString(),
+                'sale_time' => Carbon::now('Asia/Manila')->format('H:i:s'),
             ]);
 
             // create sale_items and update inventory per product requirements
             foreach ($cart as $c) {
                 $prod = Product::with('requirements.inventoryItem')->find($c['product_id']);
+
                 $saleItem = SaleItem::create([
                     'sale_id' => $sale->id,
                     'product_id' => $prod->id,
@@ -155,20 +173,25 @@ class SaleController extends Controller
                     'subtotal' => $c['subtotal'],
                 ]);
 
-                // reduce inventory based on product requirements (if any)
+                //  Reduce inventory only once per requirement
                 foreach ($prod->requirements as $req) {
                     $inv = $req->inventoryItem;
                     if ($inv) {
-                        // required quantity = requirement.quantity_used * number of product units sold
                         $deduct = $req->quantity_used * $c['quantity'];
                         $inv->total_stock = max(0, $inv->total_stock - $deduct);
                         $inv->save();
-                    }
-                }
 
-                // after adjusting batches/items, refresh product availability (if implemented)
-                if (method_exists($prod, 'refreshAvailability')) {
-                    $prod->refreshAvailability();
+                        // Update ALL related products that use this inventory item
+                        $affectedProducts = \App\Models\Product::whereHas('requirements', function ($q) use ($inv) {
+                            $q->where('inventory_item_id', $inv->id);
+                        })->get();
+
+                        foreach ($affectedProducts as $affected) {
+                            if (method_exists($affected, 'refreshAvailability')) {
+                                $affected->refreshAvailability();
+                            }
+                        }
+                    }
                 }
             }
 
@@ -182,10 +205,47 @@ class SaleController extends Controller
         }
     }
 
-    // optional: simple history view
+    // simple history view
     public function history()
     {
         $sales = Sale::with('user')->latest()->paginate(20);
-        return view('sales.history', compact('sales'));
+        return view('sales.create', compact('sales'));
     }
+
+    // Export as PDF
+    public function exportPDF(Request $request)
+    {
+        $filter = $request->get('filter', 'daily');
+        $query = Sale::query();
+
+        // Filter based on time period
+        if ($filter === 'daily') {
+            $query->whereDate('sale_date', Carbon::today('Asia/Manila'));
+        }
+        elseif ($filter === 'monthly') {
+            $query->whereBetween('sale_date', [
+                Carbon::now('Asia/Manila')->subDays(30)->toDateString(),
+                Carbon::now('Asia/Manila')->toDateString(),
+            ]);
+        }
+        elseif ($filter === 'yearly') {
+            $query->whereYear('sale_date', Carbon::now('Asia/Manila')->year);
+        }
+        elseif ($filter === 'all') {
+            // walang filter
+        }
+        $sales = $query->orderBy('id', 'desc')->get();
+
+        $pdf = PDF::loadView('sales.export_pdf', compact('sales', 'filter'))->setPaper('a4', 'portrait');
+
+        return $pdf->download("sales_report_{$filter}.pdf");
+    }
+
+    // Export as Excel
+    public function exportExcel(Request $request)
+    {
+        $filter = $request->get('filter', 'daily');
+        return Excel::download(new SalesExport($filter), "sales_report_{$filter}.xlsx");
+    }
+
 }

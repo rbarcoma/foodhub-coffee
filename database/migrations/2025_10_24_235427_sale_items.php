@@ -12,8 +12,8 @@ return new class extends Migration {
             $table->foreignId('sale_id')->constrained('sales')->cascadeOnDelete();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->integer('quantity')->default(1);
-            $table->decimal('price', 12, 2); // unit price at sale time
-            $table->decimal('cost', 12, 2)->default(0); // unit cost at sale time (for profit calc)
+            $table->decimal('price', 12, 2);
+            $table->decimal('cost', 12, 2)->default(0);
             $table->decimal('subtotal', 12, 2);
             $table->timestamps();
         });

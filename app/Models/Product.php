@@ -15,7 +15,6 @@ class Product extends Model
         return $this->hasMany(ProductRequirement::class);
     }
 
-    // computed attributes
     public function getProfitAttribute()
     {
         return round($this->price - $this->cost, 2);
@@ -27,7 +26,6 @@ class Product extends Model
         return round((($this->price - $this->cost) / $this->price) * 100, 2);
     }
 
-    // Determine availability based on requirements and inventory_item stock
     public function refreshAvailability()
     {
         // If discontinued, keep discontinued

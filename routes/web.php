@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Redirect;
 use App\Http\Controllers\ManageInventoryController;
 use App\Http\Controllers\ManageProductsController;
 use App\Http\Controllers\SaleController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -82,9 +85,6 @@ Route::controller(StockController::class)->middleware('auth')->group(function(){
 });
 
 
-
-// changes 
-
 // Route::controller(SaleController::class)->middleware('auth')->group(function () {
 //     Route::get('/sales', 'index')->name('sales.index');
 //     Route::post('/sales', 'store')->name('sales.store');
@@ -136,17 +136,13 @@ Route::controller(ManageInventoryController::class)->middleware('auth')->group(f
     Route::get('/manage-inventory/logs', 'viewLogs')->name('inventory.logs');
 });
 
-
-
 Route::controller(ManageProductsController::class)->middleware('auth')->group(function () {
     Route::get('/manage-products', 'index')->name('products.index');
 
-    // product basic CRUD
     Route::post('/manage-products/product/add', 'store')->name('products.store');
     Route::put('/manage-products/product/update/{id}', 'update')->name('products.update');
     Route::delete('/manage-products/product/delete/{id}', 'destroy')->name('products.destroy');
 
-    // product requirements (recipe)
     Route::post('/manage-products/requirement/add', 'addRequirement')->name('products.req.add');
     Route::put('/manage-products/requirement/update/{id}', 'updateRequirement')->name('products.req.update');
     Route::delete('/manage-products/requirement/delete/{id}', 'deleteRequirement')->name('products.req.delete');
@@ -159,4 +155,22 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/sales/reset', [SaleController::class, 'resetTransaction'])->name('sales.reset');
     Route::post('/sales/complete', [SaleController::class, 'completeSale'])->name('sales.complete');
     Route::get('/sales/history', [SaleController::class, 'history'])->name('sales.history'); // optional
+});
+
+// Route::post('/confirm-password', function (Request $request) {
+//     $request->validate([
+//         'password' => 'required|string',
+//         'password_confirmation' => 'required|string|same:password',
+//     ]);
+
+//     if (Hash::check($request->password, Auth::user()->password)) {
+//         return response()->json(['success' => true]);
+//     }
+
+//     return response()->json(['success' => false]);
+// })->middleware('auth')->name('password.confirm');
+
+Route::controller(SaleController::class)->middleware('auth')->group(function () {
+    Route::get('/sales/export/pdf', 'exportPDF')->name('sales.exportPDF');
+    Route::get('/sales/export/excel', 'exportExcel')->name('sales.exportExcel');
 });

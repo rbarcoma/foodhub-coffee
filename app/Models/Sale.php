@@ -9,7 +9,13 @@ class Sale extends Model
     use HasFactory;
 
     protected $fillable = [
-        'sale_code','user_id','total_products','total_amount','total_cost','profit','sale_date','sale_time'
+        'sale_code',
+        'user_id',
+        'sale_date',
+        'sale_time',
+        'total_amount',
+        'total_cost',
+        'profit',
     ];
 
     public function user()

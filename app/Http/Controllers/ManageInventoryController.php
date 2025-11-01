@@ -7,6 +7,7 @@ use App\Models\InventoryItem;
 use App\Models\InventoryBatch;
 use App\Models\Supplier;
 use App\Models\InventoryLog;
+use App\Models\ProductRequirement;
 
 class ManageInventoryController extends Controller
 {
@@ -17,10 +18,15 @@ class ManageInventoryController extends Controller
         $suppliers = Supplier::all();
         $logs = InventoryLog::latest()->get();
 
+        foreach ($items as $item) {
+            $item->updateStatus();
+        }
+
+        // now compute summary cards purely by item->status
         $totalValue = $batches->sum(fn($b) => $b->quantity * $b->unit_cost);
         $availableItems = $items->where('status', 'Available')->count();
-        $lowStock = $items->filter(fn($i) => $i->total_stock > 0 && $i->total_stock <= $i->reorder_level)->count();
-        $outStock = $items->where('total_stock', 0)->count();
+        $lowStock = $items->where('status', 'Low Stock')->count();
+        $outStock = $items->where('status', 'Out of Stock')->count();
 
         $mostUsed = InventoryBatch::with('item')
             ->selectRaw('inventory_item_id, SUM(quantity) as total_quantity')
@@ -35,8 +41,18 @@ class ManageInventoryController extends Controller
         ));
     }
 
-    // ADD INVENTORY ITEM
+    //  Helper 
+    protected function refreshAffectedProducts(InventoryItem $item)
+    {
+        $reqs = ProductRequirement::where('inventory_item_id', $item->id)->with('product')->get();
+        foreach ($reqs as $r) {
+            if ($r->product && method_exists($r->product, 'refreshAvailability')) {
+                $r->product->refreshAvailability();
+            }
+        }
+    }
 
+    //  ADD INVENTORY ITEM
     public function addItem(Request $request)
     {
         $validated = $request->validate([
@@ -47,21 +63,13 @@ class ManageInventoryController extends Controller
             'reorder_level' => 'required|integer|min:1',
         ]);
 
-        if ($validated['total_stock'] == 0) {
-            $validated['status'] = 'Out of Stock';
-        } elseif ($validated['total_stock'] <= $validated['reorder_level']) {
-            $validated['status'] = 'Low Stock';
-        } else {
-            $validated['status'] = 'Available';
-        }
+        $item = InventoryItem::create($validated);
+        $item->updateStatus();
 
-        InventoryItem::create($validated);
-
-        return redirect()->back()->with('success', '✅ Item added successfully!');
+        return redirect()->back()->with('success', ' Item added successfully!');
     }
 
     // ADD BATCH ITEM
-
     public function addBatch(Request $request)
     {
         $validated = $request->validate([
@@ -86,37 +94,14 @@ class ManageInventoryController extends Controller
 
         $item = InventoryItem::find($validated['item_id']);
         $item->total_stock += $validated['quantity'];
+        $item->updateStatus();
 
-        if ($item->total_stock == 0) {
-            $item->status = 'Out of Stock';
-        } elseif ($item->total_stock <= $item->reorder_level) {
-            $item->status = 'Low Stock';
-        } else {
-            $item->status = 'Available';
-        }
+        $this->refreshAffectedProducts($item);
 
-        $item->save();
-
-        return redirect()->back()->with('success', '✅ Batch added and inventory updated successfully!');
+        return redirect()->back()->with('success', 'Batch added and inventory updated successfully!');
     }
 
-
-    // ADD SUPPLIER
-
-    public function addSupplier(Request $request)
-    {
-        $validated = $request->validate([
-            'company_name' => 'required|string|max:255',
-            'contact' => 'required|string|max:50',
-            'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string|max:500',
-        ]);
-
-        Supplier::create($validated);
-
-        return redirect()->back()->with('success', '✅ Supplier added successfully!');
-    }
-
+    //  UPDATE ITEM
     public function updateItem(Request $request, $id)
     {
         $validated = $request->validate([
@@ -128,28 +113,15 @@ class ManageInventoryController extends Controller
         ]);
 
         $item = InventoryItem::findOrFail($id);
-
-        if ($validated['total_stock'] == 0) {
-            $validated['status'] = 'Out of Stock';
-        } elseif ($validated['total_stock'] <= $validated['reorder_level']) {
-            $validated['status'] = 'Low Stock';
-        } else {
-            $validated['status'] = 'Available';
-        }
-
         $item->update($validated);
+        $item->updateStatus();
 
-        return redirect()->back()->with('success', '✅ Item updated successfully!');
+        $this->refreshAffectedProducts($item);
+
+        return redirect()->back()->with('success', 'Item updated successfully!');
     }
 
-    public function deleteItem($id)
-    {
-        $item = InventoryItem::findOrFail($id);
-        $item->delete();
-
-        return redirect()->back()->with('success', '🗑️ Item deleted successfully!');
-    }
-
+    //  UPDATE BATCH
     public function updateBatch(Request $request, $id)
     {
         $validated = $request->validate([
@@ -164,54 +136,57 @@ class ManageInventoryController extends Controller
         $batch = InventoryBatch::findOrFail($id);
         $item = InventoryItem::find($batch->inventory_item_id);
 
-        // Adjust total stock (difference between old and new quantity)
         $oldQty = $batch->quantity;
         $newQty = $validated['quantity'];
         $diff = $newQty - $oldQty;
 
-        $item->total_stock += $diff;
-
         $batch->update($validated);
+        $item->total_stock += $diff;
+        $item->updateStatus();
 
-        // Auto-update item status
-        if ($item->total_stock == 0) {
-            $item->status = 'Out of Stock';
-        } elseif ($item->total_stock <= $item->reorder_level) {
-            $item->status = 'Low Stock';
-        } else {
-            $item->status = 'Available';
-        }
+        $this->refreshAffectedProducts($item);
 
-        $item->save();
-
-        return redirect()->back()->with('success', '✅ Batch and inventory updated successfully!');
+        return redirect()->back()->with('success', 'Batch and inventory updated successfully!');
     }
 
+    // DELETE BATCH
     public function deleteBatch($id)
     {
         $batch = InventoryBatch::findOrFail($id);
         $item = InventoryItem::find($batch->inventory_item_id);
 
-        // Subtract quantity from item total stock
         $item->total_stock -= $batch->quantity;
         if ($item->total_stock < 0) {
             $item->total_stock = 0;
         }
 
-        // Auto-update item status
-        if ($item->total_stock == 0) {
-            $item->status = 'Out of Stock';
-        } elseif ($item->total_stock <= $item->reorder_level) {
-            $item->status = 'Low Stock';
-        } else {
-            $item->status = 'Available';
-        }
-
-        $item->save();
+        $item->updateStatus();
+        $this->refreshAffectedProducts($item);
 
         $batch->delete();
 
-        return redirect()->back()->with('success', '🗑️ Batch deleted and inventory updated successfully!');
+        return redirect()->back()->with('success', 'Batch deleted and inventory updated successfully!');
     }
 
+    //  ADD SUPPLIER
+    public function addSupplier(Request $request)
+    {
+        $validated = $request->validate([
+            'company_name' => 'required|string|max:255',
+            'contact' => 'required|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:500',
+        ]);
+
+        Supplier::create($validated);
+        return redirect()->back()->with('success', ' Supplier added successfully!');
+    }
+
+    //  DELETE ITEM
+    public function deleteItem($id)
+    {
+        $item = InventoryItem::findOrFail($id);
+        $item->delete();
+        return redirect()->back()->with('success', 'Item deleted successfully!');
+    }
 }
