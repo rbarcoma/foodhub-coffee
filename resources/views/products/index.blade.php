@@ -7,6 +7,15 @@
   <h3 class="mb-1 pt-2 font-weight-bold">Manage Products</h3>
   <p class="text-muted">Welcome to this beautiful panel.</p>
 
+  @if(session('password_error'))
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ session('password_error') }}
+      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true" class="text-light">&times;</span>
+      </button>
+  </div>
+  @endif
+
   {{-- Summary cards --}}
   <div class="row mb-4 g-3">
     <div class="col-md-3">
@@ -80,13 +89,56 @@
               <td>
                 <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editProductModal{{ $product->id }}">EDIT</button>
 
-                <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete product?')">
+                {{-- <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete product?')">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger">DELETE</button>
-                </form>
+                </form> --}}
+
+                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteProductModal{{ $product->id }}" >DELETE</button>
+
               </td>
             </tr>
+
+
+            {{-- DELETE MODAL START --}}
+
+            <div class="modal fade" id="deleteProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                 <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="d-inline"           >
+                  @csrf
+                  @method('DELETE')
+                  <div class="modal-header bg-dark text-white">
+                      <h5 class="modal-title">Edit Product</h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body">
+                    <label for="form-label">
+                      Please Input the password to proceed in <span class="text-danger ">DELETION</span>
+                    </label>
+
+                     <div class="mb-2">
+                        <label class="form-label">Password</label>
+                        <input name="password" type="password" placeholder="Input password here.." required class="form-control @error('password') is-invalid @enderror" >
+                         @error('password')
+                              <div class="invalid-feedback">
+                                  {{ $message }}
+                              </div>
+                          @enderror
+                      </div>
+                  </div>
+                   <div class="modal-footer">
+                      <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                      <button class="btn btn-danger" type="submit">Proceed</button>
+                   </div>
+                 </form>
+                </div>
+              </div>
+            </div>
+            {{-- DELETE MODAL END --}}
+
+
 
             {{-- Edit Product Modal (per-product) --}}
             <div class="modal fade" id="editProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">

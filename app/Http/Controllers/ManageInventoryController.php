@@ -18,22 +18,57 @@ class ManageInventoryController extends Controller
         $suppliers = Supplier::all();
         $logs = InventoryLog::latest()->get();
 
+        //    if ($items->isNotEmpty()) {
+        //         foreach ($items as $item) {
+        //             $item->updateStatus();
+        //         }
+        //     }
+        // now compute summary cards purely by item->status
+        // $totalValue = $batches->sum(fn($b) => $b->quantity * $b->unit_cost);
+        // $availableItems = $items->where('status', 'Available')->count();
+        // $lowStock = $items->where('status', 'Low Stock')->count();
+        // $outStock = $items->where('status', 'Out of Stock')->count();
+
+        // $mostUsed = InventoryBatch::with('item')
+        //     ->selectRaw('inventory_item_id, SUM(quantity) as total_quantity')
+        //     ->groupBy('inventory_item_id')
+        //     ->orderByDesc('total_quantity')
+        //     ->take(10)
+        //     ->get();
+
+
+          if ($items->isNotEmpty()) {
         foreach ($items as $item) {
             $item->updateStatus();
         }
+    }
 
-        // now compute summary cards purely by item->status
-        $totalValue = $batches->sum(fn($b) => $b->quantity * $b->unit_cost);
-        $availableItems = $items->where('status', 'Available')->count();
-        $lowStock = $items->where('status', 'Low Stock')->count();
-        $outStock = $items->where('status', 'Out of Stock')->count();
+        $totalValue = $batches->isNotEmpty()
+            ? $batches->sum(fn($b) => $b->quantity * $b->unit_cost)
+            : 0;
 
-        $mostUsed = InventoryBatch::with('item')
-            ->selectRaw('inventory_item_id, SUM(quantity) as total_quantity')
-            ->groupBy('inventory_item_id')
-            ->orderByDesc('total_quantity')
-            ->take(10)
-            ->get();
+        $availableItems = $items->isNotEmpty()
+            ? $items->where('status', 'Available')->count()
+            : 0;
+
+        $lowStock = $items->isNotEmpty()
+            ? $items->where('status', 'Low Stock')->count()
+            : 0;
+
+        $outStock = $items->isNotEmpty()
+            ? $items->where('status', 'Out of Stock')->count()
+            : 0;
+
+       $mostUsed = InventoryBatch::query()
+            ->when(InventoryBatch::exists(), function ($query) {
+                return $query->with('item')
+                    ->whereNotNull('inventory_item_id')
+                    ->selectRaw('inventory_item_id, SUM(quantity) as total_quantity')
+                    ->groupBy('inventory_item_id')
+                    ->orderByDesc('total_quantity')
+                    ->take(10);
+            })
+            ->get() ?? collect();
 
         return view('inventory.index', compact(
             'items', 'batches', 'suppliers', 'logs',
