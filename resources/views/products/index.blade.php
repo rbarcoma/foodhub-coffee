@@ -110,7 +110,7 @@
                   @csrf
                   @method('DELETE')
                   <div class="modal-header bg-dark text-white">
-                      <h5 class="modal-title">Edit Product</h5>
+                      <h5 class="modal-title">Delete Product</h5>
                       <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                   </div>
                   <div class="modal-body">
