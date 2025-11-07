@@ -88,21 +88,16 @@
               <td>₱ {{ number_format($product->profit,2) }}</td>
               <td>
                 <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editProductModal{{ $product->id }}">EDIT</button>
-
                 {{-- <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete product?')">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger">DELETE</button>
                 </form> --}}
-
                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteProductModal{{ $product->id }}" >DELETE</button>
-
               </td>
             </tr>
 
-
             {{-- DELETE MODAL START --}}
-
             <div class="modal fade" id="deleteProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">
               <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
@@ -117,10 +112,9 @@
                     <label for="form-label">
                       Please Input the password to proceed in <span class="text-danger ">DELETION</span>
                     </label>
-
                      <div class="mb-2">
                         <label class="form-label">Password</label>
-                        <input name="password" type="password" placeholder="Input password here.." required class="form-control @error('password') is-invalid @enderror" >
+                        <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
                          @error('password')
                               <div class="invalid-feedback">
                                   {{ $message }}
@@ -137,8 +131,6 @@
               </div>
             </div>
             {{-- DELETE MODAL END --}}
-
-
 
             {{-- Edit Product Modal (per-product) --}}
             <div class="modal fade" id="editProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">
@@ -221,13 +213,48 @@
                 <td>{{ $req->inventoryItem->item_category ?? '-' }}</td>
                 <td>
                   <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editReqModal{{ $req->id }}">EDIT</button>
-                  <form action="{{ route('products.req.delete', $req->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete requirement?')">
+                  {{-- <form action="{{ route('products.req.delete', $req->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete requirement?')">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-sm btn-outline-danger">DELETE</button>
-                  </form>
+                  </form> --}}
+                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRequirementModal{{ $req->id }}">DELETE</button>
                 </td>
               </tr>
+
+              {{-- START DELETE MODAL --}}
+              <div class="modal fade" id="deleteRequirementModal{{ $req->id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form action="{{ route('products.req.delete', $req->id) }}" method="POST" class="d-inline"           >
+                            @csrf
+                            @method('DELETE')
+                            <div class="modal-header bg-dark text-white">
+                                <h5 class="modal-title">Delete Product</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <label for="form-label">
+                                    Please Input the password to proceed in <span class="text-danger ">DELETION</span>
+                                </label>
+                                <div class="mb-2">
+                                    <label class="form-label">Password</label>
+                                    <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
+                                    @error('password')
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                <button class="btn btn-danger" type="submit">Proceed</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
 
               {{-- Edit Requirement Modal --}}
               <div class="modal fade" id="editReqModal{{ $req->id }}" tabindex="-1" aria-hidden="true">

@@ -8,6 +8,8 @@ use App\Models\InventoryBatch;
 use App\Models\Supplier;
 use App\Models\InventoryLog;
 use App\Models\ProductRequirement;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class ManageInventoryController extends Controller
 {
@@ -70,13 +72,15 @@ class ManageInventoryController extends Controller
             })
             ->get() ?? collect();
 
+        $uniqueSuppliers = $batches->pluck('supplier')->filter()->unique();
+
         return view('inventory.index', compact(
             'items', 'batches', 'suppliers', 'logs',
-            'totalValue', 'availableItems', 'lowStock', 'outStock', 'mostUsed'
+            'totalValue', 'availableItems', 'lowStock', 'outStock', 'mostUsed', 'uniqueSuppliers'
         ));
     }
 
-    //  Helper 
+    //  Helper
     protected function refreshAffectedProducts(InventoryItem $item)
     {
         $reqs = ProductRequirement::where('inventory_item_id', $item->id)->with('product')->get();
@@ -185,8 +189,17 @@ class ManageInventoryController extends Controller
     }
 
     // DELETE BATCH
-    public function deleteBatch($id)
+    public function deleteBatch($id, Request $request)
     {
+        $requestPassword = $request->password;
+        $auth = Auth::user();
+
+        if (!Hash::check($requestPassword, $auth->password)) {
+            return redirect()->back()
+                ->withErrors(['password' => 'Password did not match!'])
+                ->with('password_error', 'Password did not match!');
+        }
+
         $batch = InventoryBatch::findOrFail($id);
         $item = InventoryItem::find($batch->inventory_item_id);
 
@@ -203,6 +216,7 @@ class ManageInventoryController extends Controller
         return redirect()->back()->with('success', 'Batch deleted and inventory updated successfully!');
     }
 
+
     //  ADD SUPPLIER
     public function addSupplier(Request $request)
     {
@@ -218,10 +232,49 @@ class ManageInventoryController extends Controller
     }
 
     //  DELETE ITEM
-    public function deleteItem($id)
+    public function deleteItem($id, Request $request)
     {
+        $requestPassword = $request->password;
+        $auth = Auth::user();
+        $authPassword = $auth->password;
+
+        if (!Hash::check($requestPassword, $auth->password)) {
+            return redirect()->route('inventory.index')
+                ->withErrors(['password' => 'Password did not match!'])
+                ->with('password_error', 'Password did not match!')
+                ->with('open_modal_id', $id);
+        }
+
         $item = InventoryItem::findOrFail($id);
         $item->delete();
-        return redirect()->back()->with('success', 'Item deleted successfully!');
+
+        return redirect()->route('inventory.index')->with('success', 'Item deleted successfully!');
     }
+
+
+    public function updateSupplier(Request $request, $id)
+    {
+        $supplier = Supplier::findOrFail($id);
+        $supplier->update($request->only(['company_name', 'contact', 'email', 'address']));
+
+        return redirect()->back()->with('success', 'Supplier updated successfully!');
+    }
+
+    public function deleteSupplier($id, Request $request)
+    {
+        $auth = Auth::user();
+        $requestPassword = $request->password;
+
+        if (!Hash::check($requestPassword, $auth->password)) {
+            return redirect()->back()
+                ->withErrors(['password' => 'Password did not match!'])
+                ->with('open_supplier_modal_id', $id);
+        }
+
+        $supplier = Supplier::findOrFail($id);
+        $supplier->delete();
+
+        return redirect()->back()->with('success', 'Supplier deleted successfully!');
+    }
+
 }

@@ -101,36 +101,46 @@
                                     data-bs-target="#editItemModal{{ $item->id }}"> EDIT
                             </button>
 
-                            <!-- DELETE -->
-                            <form action="{{ route('inventory.deleteItem', $item->id) }}"
-                                method="POST" class="d-inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                        class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm('Delete this item?')">
-                                    DELETE
-                                </button>
-                            </form>
+                            <!-- DELETE BUTTON -->
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteItemModal{{ $item->id }}">
+                                DELETE
+                            </button>
                         </td>
                     </tr>
 
-                    {{-- <button type="button" class="btn btn-sm btn-outline-primary needs-password"
-                                data-action="edit" data-target="#editItemModal{{ $item->id }}">
-                                EDIT
-                            </button>
-                            <!-- DELETE -->
-                            <form action="{{ route('inventory.deleteItem', $item->id) }}"
-                                method="POST" class="needs-password d-inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                        class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm('Delete this item?')">
-                                    DELETE
-                                </button>
-                            </form> --}}
-
+                    {{-- START DELETE MODAL --}}
+                    <div class="modal fade" id="deleteItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form action="{{ route('inventory.deleteItem', $item->id) }}" method="POST" class="d-inline"           >
+                                    @csrf
+                                    @method('DELETE')
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title">Delete Product</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <label for="form-label">
+                                            Please Input the password to proceed in <span class="text-danger ">DELETION</span>
+                                        </label>
+                                        <div class="mb-2">
+                                            <label class="form-label">Password</label>
+                                            <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
+                                            @error('password')
+                                                <div class="invalid-feedback">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                        <button class="btn btn-danger" type="submit">Proceed</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                     <!-- EDIT MODAL -->
                     <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
                         aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
@@ -256,19 +266,44 @@
                                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editBatchModal{{ $batch->id }}">
                                     EDIT
                                 </button>
-
                                 <!-- Delete Button -->
-                                <form action="{{ route('inventory.deleteBatch', $batch->id) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-danger"
-                                            onclick="return confirm('Are you sure you want to delete this batch?')">
-                                        DELETE
-                                    </button>
-                                </form>
+                                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteBatchModal{{ $batch->id }}" >DELETE</button>
                             </td>
                         </tr>
+
+                        {{-- START DELETE MODAL --}}
+                        <div class="modal fade" id="deleteBatchModal{{ $batch->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form action="{{ route('inventory.deleteBatch', $batch->id) }}" method="POST" class="d-inline"           >
+                                        @csrf
+                                        @method('DELETE')
+                                        <div class="modal-header bg-dark text-white">
+                                            <h5 class="modal-title">Delete Product</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <label for="form-label">
+                                                Please Input the password to proceed in <span class="text-danger ">DELETION</span>
+                                            </label>
+                                            <div class="mb-2">
+                                                <label class="form-label">Password</label>
+                                                <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
+                                                @error('password')
+                                                    <div class="invalid-feedback">
+                                                        {{ $message }}
+                                                    </div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                            <button class="btn btn-danger" type="submit">Proceed</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- EDIT MODAL  -->
                         <div class="modal fade" id="editBatchModal{{ $batch->id }}" tabindex="-1"
@@ -336,9 +371,10 @@
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Supplier Details Table</h6>
         <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
-        + Add New Supplier
-    </button>
+            + Add New Supplier
+        </button>
     </div>
+
     <div class="card-body">
         <table class="table table-bordered table-striped align-middle">
             <thead class="table-light">
@@ -347,6 +383,7 @@
                     <th>Contact</th>
                     <th>Email</th>
                     <th>Address</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -356,12 +393,102 @@
                         <td>{{ $supplier->contact }}</td>
                         <td>{{ $supplier->email }}</td>
                         <td>{{ $supplier->address }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editSupplierModal{{ $supplier->id }}">
+                                EDIT
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteSupplierModal{{ $supplier->id }}">
+                                DELETE
+                            </button>
+                        </td>
                     </tr>
+
+                    {{-- EDIT SUPPLIER MODAL --}}
+                    <div class="modal fade" id="editSupplierModal{{ $supplier->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form action="{{ route('inventory.updateSupplier', $supplier->id) }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title">Edit Supplier</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-2">
+                                            <label class="form-label">Company Name</label>
+                                            <input type="text" name="company_name" class="form-control"
+                                                value="{{ $supplier->company_name }}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">Contact</label>
+                                            <input type="text" name="contact" class="form-control"
+                                                value="{{ $supplier->contact }}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">Email</label>
+                                            <input type="email" name="email" class="form-control"
+                                                value="{{ $supplier->email }}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">Address</label>
+                                            <input type="text" name="address" class="form-control"
+                                                value="{{ $supplier->address }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-dark">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{--  DELETE SUPPLIER MODAL with Password Protected --}}
+                    <div class="modal fade" id="deleteSupplierModal{{ $supplier->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form action="{{ route('inventory.deleteSupplier', $supplier->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title">Delete Supplier</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>
+                                            Please input your password to proceed with
+                                            <span class="text-danger">DELETION</span>.
+                                        </p>
+                                        <div class="mb-2">
+                                            <label class="form-label">Password</label>
+                                            <input name="password" type="password" placeholder="Enter your password"
+                                                required class="form-control @error('password') is-invalid @enderror">
+                                            @error('password')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                        <button class="btn btn-danger" type="submit">Proceed</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 @endforeach
             </tbody>
         </table>
     </div>
 </div>
+
 
 {{-- Inventory Activity Log Table --}}
 
@@ -504,54 +631,49 @@
     </div>
 </div>
 
-
-
-    {{-- ADD SUPPLIER MODAL --}}
+{{-- ADD SUPPLIER MODAL --}}
 
 <div class="modal fade" id="addSupplierModal" tabindex="-1" aria-labelledby="addSupplierModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-sm">
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title" id="addSupplierModalLabel">Add New Supplier</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
+
             <form action="{{ route('inventory.addSupplier') }}" method="POST">
-    @csrf
-    <div class="modal-body">
-        <div class="mb-3">
-            <label class="form-label">Company Name</label>
-            <select name="name" class="form-select" required>
-                @php
-                    $uniqueSuppliers = $batches->pluck('supplier')->filter()->unique();
-                @endphp
-                @foreach ($uniqueSuppliers as $supplierName)
-                    <option value="{{ $supplierName }}">{{ $supplierName }}</option>
-                @endforeach
-            </select>
-        </div>
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Company Name</label>
+                        <select name="company_name" class="form-select" required>
+                            @foreach ($uniqueSuppliers as $supplierName)
+                                <option value="{{ $supplierName }}">{{ $supplierName }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Contact</label>
-            <input type="text" name="contact" class="form-control" placeholder="Contact Number" required>
-        </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contact</label>
+                        <input type="text" name="contact" class="form-control" placeholder="Contact Number" required>
+                    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" placeholder="Email" required>
-        </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="Email" required>
+                    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Address</label>
-            <textarea name="address" class="form-control" placeholder="Address" rows="2"></textarea>
-        </div>
-    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" placeholder="Address" rows="2" required></textarea>
+                    </div>
+                </div>
 
-    <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-dark">Save Supplier</button>
-    </div>
-</form>
-
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dark">Save Supplier</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -572,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }).then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    alert('✅ Item added successfully!');
+                    alert('Item added successfully!');
                     location.reload();
                 }
             });
@@ -610,12 +732,22 @@ document.addEventListener('DOMContentLoaded', function() {
             }).then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    alert('✅ Supplier added successfully!');
+                    alert('Supplier added successfully!');
                     location.reload();
                 }
             });
         });
     }
+
+    // delete item
+     document.addEventListener('DOMContentLoaded', function() {
+        var modalId = 'deleteItemModal{{ session('open_modal_id') }}';
+        var modalElement = document.getElementById(modalId);
+        if (modalElement) {
+            var modal = new bootstrap.Modal(modalElement);
+            modal.show();
+        }
+    });
 
     // Most Used Stocks Chart
     const ctx = document.getElementById('mostUsedChart');

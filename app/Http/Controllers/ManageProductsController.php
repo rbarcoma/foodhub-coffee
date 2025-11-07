@@ -104,7 +104,7 @@ class ManageProductsController extends Controller
         if (!Hash::check($requestpassword, $authPassword)) {
             return redirect()->route('products.index')
                 ->withErrors(['password' => 'Password did not match!'])
-                ->with('password_error', 'Password did not match');
+                ->with('password_error', 'Password did not match!');
         }
 
 
@@ -167,16 +167,22 @@ class ManageProductsController extends Controller
     }
 
     // Delete Requirement
-    public function deleteRequirement($id)
-    {
-        $req = ProductRequirement::findOrFail($id);
-        $product = $req->product;
-        $req->delete();
 
-        if (method_exists($product, 'refreshAvailability')) {
-            $product->refreshAvailability();
+    public function deleteRequirement($id, Request $request)
+    {
+        $requestPassword = $request->password;
+        $auth = Auth::user();
+
+        if (!Hash::check($requestPassword, $auth->password)) {
+            return redirect()->route('products.index')
+                ->withErrors(['password' => 'Password did not match!'])
+                ->with('password_error', 'Password did not match!');
         }
 
-        return redirect()->back()->with('success', 'Requirement deleted successfully!');
+        $requirement = ProductRequirement::findOrFail($id);
+        $requirement->delete();
+
+        return redirect()->route('products.index')->with('success', 'Requirement deleted successfully!');
     }
+
 }
