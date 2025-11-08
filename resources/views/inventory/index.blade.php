@@ -7,6 +7,24 @@
 <h3 class="mb-1 pt-2 font-weight-bold">Manage Inventory</h3>
 <p class="text-muted">Welcome to this beautiful panel.</p>
 
+@if(session('password_error'))
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ session('password_error') }}
+      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true" class="text-light">&times;</span>
+      </button>
+  </div>
+  @endif
+
+  @if(session('edit_password_error'))
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ session('edit_password_error') }}
+      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true" class="text-light">&times;</span>
+      </button>
+  </div>
+  @endif
+
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
@@ -95,19 +113,17 @@
                             @endif
                         </td>
                         <td>
-                            <!-- EDIT -->
+                        <!-- EDIT -->
                             <button class="btn btn-sm btn-outline-primary"
                                     data-bs-toggle="modal"
-                                    data-bs-target="#editItemModal{{ $item->id }}"> EDIT
+                                    data-bs-target="#editModal{{ $item->id }}"> EDIT
                             </button>
-
                             <!-- DELETE BUTTON -->
                             <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteItemModal{{ $item->id }}">
                                 DELETE
                             </button>
                         </td>
                     </tr>
-
                     {{-- START DELETE MODAL --}}
                     <div class="modal fade" id="deleteItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
@@ -141,34 +157,79 @@
                             </div>
                         </div>
                     </div>
+                    {{-- END DELETE MODAL --}}
+                    {{-- START EDIT PASSWORD CONFIRMATION MODAL --}}
+                    <div class="modal fade" id="editPasswordModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form action="{{ route('inventory.verifyEditPassword', $item->id) }}" method="POST">
+                                    @csrf
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title">Confirm Edit</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <label for="form-label">
+                                            Please input the password to proceed with <span class="text-primary">EDITING</span>
+                                        </label>
+                                        <div class="mb-2">
+                                            <label class="form-label">Password</label>
+                                            <input name="password" type="password" placeholder="Enter your password" required
+                                                class="form-control @error('password') is-invalid @enderror">
+                                            @error('password')
+                                            <div class="invalid-feedback">
+                                                {{ $message }}
+                                            </div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                        <button class="btn btn-primary" type="submit">Proceed</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {{-- END EDIT PASSWORD CONFIRMATION MODAL --}}
                     <!-- EDIT MODAL -->
-                    <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
-                        aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
+                    <div class="modal fade" id="editModal{{ $item->id }}" tabindex="-1"
+                        aria-labelledby="editModalLabel{{ $item->id }}" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content border-0 shadow-sm">
-                                <form action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
+                                <form action="{{ route('inventory.preUpdateItem', $item->id) }}" method="POST">
                                     @csrf
-                                    @method('PUT')
 
                                     <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title" id="editItemModalLabel{{ $item->id }}">Edit Inventory Item</h5>
+                                        <h5 class="modal-title" id="editModalLabel{{ $item->id }}">Edit Inventory Item</h5>
                                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                     </div>
 
                                     <div class="modal-body">
                                         <div class="mb-3">
                                             <label class="form-label">Item Category</label>
-                                            <input type="text" name="item_category" value="{{ $item->item_category }}" class="form-control" required>
+                                            <input type="text" name="item_category" value="{{ old('item_category', $item->item_category) }}" class="form-control @error('item_category') is-invalid @enderror" required>
+                                            @error('item_category')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label">Type</label>
-                                            <input type="text" name="type" value="{{ $item->type }}" class="form-control" required>
+                                            <input type="text" name="type" value="{{ old('type', $item->type) }}" class="form-control @error('type') is-invalid @enderror" required>
+                                            @error('type')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label">Quantity Unit</label>
-                                            <input type="text" name="quantity_unit" value="{{ $item->quantity_unit }}" class="form-control" required>
+                                            <input type="text" name="quantity_unit" value="{{ old('quantity_unit', $item->quantity_unit) }}" class="form-control @error('quantity_unit') is-invalid @enderror" required>
+                                            @error('quantity_unit')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
 
                                         <div class="mb-3">
@@ -178,13 +239,16 @@
 
                                         <div class="mb-3">
                                             <label class="form-label">Reorder Level</label>
-                                            <input type="number" name="reorder_level" value="{{ $item->reorder_level }}" class="form-control" min="1" required>
+                                            <input type="number" name="reorder_level" value="{{ old('reorder_level', $item->reorder_level) }}" class="form-control @error('reorder_level') is-invalid @enderror" min="1" required>
+                                            @error('reorder_level')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
                                     </div>
 
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-dark">Save Changes</button>
+                                        <button type="submit" class="btn btn-dark" id="editPasswordModal{{ $item->id }}">Save Changes</button>
                                     </div>
                                 </form>
                             </div>
@@ -749,6 +813,26 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    // Open edit password modal if session has it
+    @if(session('open_edit_password_modal'))
+        var editPasswordModalId = 'editPasswordModal{{ session('open_edit_password_modal') }}';
+        var editPasswordModalElement = document.getElementById(editPasswordModalId);
+        if (editPasswordModalElement) {
+            var editPasswordModal = new bootstrap.Modal(editPasswordModalElement);
+            editPasswordModal.show();
+        }
+    @endif
+
+    // Open edit modal if session has it (for validation errors)
+    @if(session('open_edit_modal'))
+        var editModalId = 'editModal{{ session('open_edit_modal') }}';
+        var editModalElement = document.getElementById(editModalId);
+        if (editModalElement) {
+            var editModal = new bootstrap.Modal(editModalElement);
+            editModal.show();
+        }
+    @endif
+
     // Most Used Stocks Chart
     const ctx = document.getElementById('mostUsedChart');
     if (ctx) {
@@ -779,6 +863,8 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+
 });
 </script>
 @endpush

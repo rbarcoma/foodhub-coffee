@@ -122,6 +122,8 @@ Route::controller(StockController::class)->middleware('auth')->group(function(){
 Route::controller(ManageInventoryController::class)->middleware('auth')->group(function () {
     Route::get('/manage-inventory', 'index')->name('inventory.index');
     Route::post('/manage-inventory/item/add', 'addItem')->name('inventory.addItem');
+    Route::post('/manage-inventory/item/pre-update/{id}', 'preUpdateItem')->name('inventory.preUpdateItem');
+    Route::post('/manage-inventory/item/verify-edit-password/{id}', 'verifyEditPassword')->name('inventory.verifyEditPassword');
     Route::put('/manage-inventory/item/update/{id}', 'updateItem')->name('inventory.updateItem');
     Route::delete('/manage-inventory/item/delete/{id}', 'deleteItem')->name('inventory.deleteItem');
 
