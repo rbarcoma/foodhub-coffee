@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Sale;
+use App\Models\SaleItem;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use PDF;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\SalesExport;
+
+class SaleHistoryController extends Controller
+{
+    public function index(Request $request)
+    {
+        $totalSales = Sale::count();
+        $totalGross = Sale::sum('total_amount');
+
+        $topSelling = SaleItem::select('product_id', DB::raw('SUM(quantity) as total_sold'))
+            ->with('product')
+            ->groupBy('product_id')
+            ->orderByDesc('total_sold')
+            ->limit(3)
+            ->get();
+
+        $query = Sale::orderBy('id', 'DESC');
+
+        if ($request->search) {
+            $query->where('sale_code', 'like', "%{$request->search}%");
+        }
+
+        $perPage = $request->per_page ?? 10;
+        $sales = $query->paginate($perPage);
+
+        return view('process-automation.sale_history.salehistory', compact(
+            'totalSales',
+            'totalGross',
+            'topSelling',
+            'sales'
+        ));
+    }
+
+    // Export as PDF
+    public function exportPDF(Request $request)
+    {
+        $filter = $request->get('filter', 'daily');
+        $query = Sale::query();
+
+        // Filter based on time period
+        if ($filter === 'daily') {
+            $query->whereDate('sale_date', Carbon::today('Asia/Manila'));
+        }
+        elseif ($filter === 'monthly') {
+            $query->whereBetween('sale_date', [
+                Carbon::now('Asia/Manila')->subDays(30)->toDateString(),
+                Carbon::now('Asia/Manila')->toDateString(),
+            ]);
+        }
+        elseif ($filter === 'yearly') {
+            $query->whereYear('sale_date', Carbon::now('Asia/Manila')->year);
+        }
+        elseif ($filter === 'all') {
+            // walang filter
+        }
+        $sales = $query->orderBy('id', 'desc')->get();
+
+        $pdf = PDF::loadView('process-automation.sale_history.export_pdf', compact('sales', 'filter'))->setPaper('a4', 'portrait');
+
+        return $pdf->download("sales_report_{$filter}.pdf");
+    }
+
+    // Export as Excel
+    public function exportExcel(Request $request)
+    {
+        $filter = $request->get('filter', 'daily');
+        return Excel::download(new SalesExport($filter), "sales_report_{$filter}.xlsx");
+    }
+}

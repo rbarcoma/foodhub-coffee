@@ -11,11 +11,12 @@ class Sale extends Model
     protected $fillable = [
         'sale_code',
         'user_id',
-        'sale_date',
-        'sale_time',
+        'total_products',
         'total_amount',
         'total_cost',
         'profit',
+        'sale_date',
+        'sale_time',
     ];
 
     public function user()

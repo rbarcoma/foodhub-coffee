@@ -9,7 +9,7 @@ use App\Models\SaleItem;
 use App\Models\InventoryItem;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
-use DB;
+use Illuminate\Support\Facades\DB;
 use PDF;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\SalesExport;
@@ -212,40 +212,5 @@ class SaleController extends Controller
         return view('sales.create', compact('sales'));
     }
 
-    // Export as PDF
-    public function exportPDF(Request $request)
-    {
-        $filter = $request->get('filter', 'daily');
-        $query = Sale::query();
-
-        // Filter based on time period
-        if ($filter === 'daily') {
-            $query->whereDate('sale_date', Carbon::today('Asia/Manila'));
-        }
-        elseif ($filter === 'monthly') {
-            $query->whereBetween('sale_date', [
-                Carbon::now('Asia/Manila')->subDays(30)->toDateString(),
-                Carbon::now('Asia/Manila')->toDateString(),
-            ]);
-        }
-        elseif ($filter === 'yearly') {
-            $query->whereYear('sale_date', Carbon::now('Asia/Manila')->year);
-        }
-        elseif ($filter === 'all') {
-            // walang filter
-        }
-        $sales = $query->orderBy('id', 'desc')->get();
-
-        $pdf = PDF::loadView('sales.export_pdf', compact('sales', 'filter'))->setPaper('a4', 'portrait');
-
-        return $pdf->download("sales_report_{$filter}.pdf");
-    }
-
-    // Export as Excel
-    public function exportExcel(Request $request)
-    {
-        $filter = $request->get('filter', 'daily');
-        return Excel::download(new SalesExport($filter), "sales_report_{$filter}.xlsx");
-    }
 
 }

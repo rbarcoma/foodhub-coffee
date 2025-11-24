@@ -52,14 +52,9 @@
             + Add Product
         </button>
     </div>
-
     <div class="card-body">
-      <div class="mb-3">
-        <input class="form-control" id="productSearch" placeholder="Search items...">
-      </div>
-
       <div class="table-responsive">
-        <table class="table table-striped table-bordered align-middle" id="productsTable">
+        <table id="ProductListTable" class="table table-striped table-bordered align-middle" id="productsTable">
           <thead class="table-light">
             <tr>
               <th>Name</th>
@@ -184,7 +179,7 @@
     </div>
   </div>
 
-  {{-- Product Requirements --}}
+  {{-- Product Requirements
   <div class="card mb-4">
     <div class="card-header bg-white d-flex align-items-center">
       <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Product Requirement Table</h6>
@@ -212,17 +207,12 @@
                 <td>{{ $req->quantity_used }}</td>
                 <td>{{ $req->inventoryItem->item_category ?? '-' }}</td>
                 <td>
-                  <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editReqModal{{ $req->id }}">EDIT</button>
-                  {{-- <form action="{{ route('products.req.delete', $req->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete requirement?')">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-sm btn-outline-danger">DELETE</button>
-                  </form> --}}
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editReqModal{{ $req->id }}">EDIT</button>
                     <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRequirementModal{{ $req->id }}">DELETE</button>
                 </td>
               </tr>
 
-              {{-- START DELETE MODAL --}}
+              START DELETE MODAL
               <div class="modal fade" id="deleteRequirementModal{{ $req->id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
@@ -256,7 +246,7 @@
                 </div>
             </div>
 
-              {{-- Edit Requirement Modal --}}
+              Edit Requirement Modal
               <div class="modal fade" id="editReqModal{{ $req->id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                   <div class="modal-content">
@@ -295,47 +285,90 @@
         </table>
       </div>
     </div>
-  </div>
+  </div> --}}
 </div>
 
-{{-- Add Product Modal --}}
+<!-- Add Product Modal (updated) -->
 <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content">
       <form id="addProductForm" action="{{ route('products.store') }}" method="POST">
         @csrf
+
         <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title">Add Product</h5>
+          <h5 class="modal-title">Add New Product</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
+
         <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label">Name</label>
-            <input name="name" class="form-control" placeholder="Product Name" required>
-          </div>
-          <div class="mb-2 row">
-            <div class="col">
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Product Name</label>
+              <input type="text" name="name" class="form-control" placeholder="Enter Product Name" required>
+            </div>
+
+            <div class="col-md-3">
               <label class="form-label">Price</label>
-              <input type="number" step="0.01" name="price" placeholder="Product Price" class="form-control" required>
+              <input type="number" name="price" step="0.01" class="form-control" placeholder="Enter Price" required>
             </div>
-            <div class="col">
+
+            <div class="col-md-3">
               <label class="form-label">Cost</label>
-              <input type="number" step="0.01" name="cost" placeholder="Product Cost" class="form-control" required>
+              <input type="number" name="cost" step="0.01" class="form-control" placeholder="Enter Cost" required>
             </div>
           </div>
-          {{-- create only allows "Available" --}}
+
           <input type="hidden" name="status" value="Available">
+
+          <hr>
+
+          <h6 class="fw-bold mb-2 font-weight-bold">Ingredient Requirements</h6>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered" id="requirementsTable">
+              <thead class="table-light">
+                <tr>
+                  <th style="width:65%;">Ingredient</th>
+                  <th style="width:20%;">Quantity</th>
+                  <th style="width:15%;"></th>
+                </tr>
+              </thead>
+              <tbody id="requirementRows">
+                <!-- dynamic rows inserted here -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex gap-2">
+            <select id="reqSelectInventory" class="form-select form-select-sm w-50">
+              <option value="">Select ingredient...</option>
+              @foreach($inventoryItems as $it)
+                <option value="{{ $it->id }}" data-label="{{ $it->item_category }}" data-unit="{{ $it->quantity_unit }}">
+                  {{ $it->item_category }} ({{ $it->quantity_unit }}) — stock: {{ $it->total_stock }}
+                </option>
+              @endforeach
+            </select>
+
+            <input id="reqQty" type="number" step="0.001" class="form-control form-control-sm w-25" placeholder="Qty">
+
+            <button id="addRequirementRow" type="button" class="btn btn-outline-dark btn-sm">+ Add Ingredient</button>
+          </div>
+
         </div>
+
         <div class="modal-footer">
           <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
           <button class="btn btn-dark" type="submit">Save Product</button>
         </div>
+
       </form>
     </div>
   </div>
 </div>
 
-{{-- Add Requirement  Modal --}}
+
+{{-- Add Requirement  Modal
 <div class="modal fade" id="addRequirementModal" tabindex="-1" aria-labelledby="addRequirementLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -374,86 +407,108 @@
       </form>
     </div>
   </div>
-</div>
+</div> --}}
 
-@endsection
 
-@push('scripts')
+
+@push('js')
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  // quick client-side search for products (fast, no reload)
-  const searchInput = document.getElementById('productSearch');
-  if (searchInput) {
-    searchInput.addEventListener('input', function() {
-      const q = this.value.trim().toLowerCase();
-      document.querySelectorAll('#productsTbody tr').forEach(tr => {
-        const name = tr.dataset.name || '';
-        tr.style.display = name.includes(q) ? '' : 'none';
-      });
-    });
-  }
-
-  // Optional: submit add product via fetch to avoid full reload (faster UX).
-  const addProductForm = document.getElementById('addProductForm');
-  if (addProductForm) {
-    addProductForm.addEventListener('submit', async (e) => {
-      // default form submission will also work; if you prefer fetch uncomment below and return false
-      // e.preventDefault();
-      // const form = e.target;
-      // const res = await fetch(form.action, { method: 'POST', headers: {'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content}, body: new FormData(form) });
-      // const json = await res.json();
-      // if (json.success) location.reload();
-    });
-  }
-
-  // For edit product forms we let normal submission to keep code simple and safe.
-});
-
 document.addEventListener('DOMContentLoaded', function() {
-  const inventorySelect = document.getElementById('inventorySelect');
-  const availableStock = document.getElementById('availableStock');
-  const stockUnit = document.getElementById('stockUnit');
-  const stockInfo = document.getElementById('stockInfo');
-  const qtyInput = document.getElementById('quantityUsed');
-  const warning = document.getElementById('quantityWarning');
-  const saveBtn = document.getElementById('saveRequirementBtn');
 
-  let currentStock = 0;
+    /* =========================================================
+       DYNAMIC INGREDIENT REQUIREMENTS (FINAL MERGED VERSION)
+       ---------------------------------------------------------
+       Uses:
+       #addRequirementRow     → ADD BUTTON
+       #reqSelectInventory    → SELECT INGREDIENT
+       #reqQty                → QUANTITY INPUT
+       #requirementRows       → TABLE BODY
+    ========================================================= */
 
-  if (inventorySelect) {
-    inventorySelect.addEventListener('change', function() {
-      const selected = this.options[this.selectedIndex];
-      currentStock = parseFloat(selected.getAttribute('data-stock')) || 0;
-      const unit = selected.getAttribute('data-unit') || '';
+    const addBtn = document.getElementById('addRequirementRow');
+    const selectInventory = document.getElementById('reqSelectInventory');
+    const qtyInput = document.getElementById('reqQty');
+    const rowsTbody = document.getElementById('requirementRows');
 
-      if (currentStock) {
-        stockInfo.style.display = 'block';
-        availableStock.textContent = currentStock.toFixed(2);
-        stockUnit.textContent = unit;
-      } else {
-        stockInfo.style.display = 'none';
-      }
+    // Function to create a table row
+    function createRow(invId, label, unit, qty) {
+        const tr = document.createElement('tr');
 
-      validateQuantity();
-    });
-  }
+        tr.innerHTML = `
+            <td>
+                <input type="hidden" name="inventory_item_id[]" value="${invId}">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">${label}</div>
+                    <div class="text-muted ms-3 small">(${unit})</div>
+                </div>
+            </td>
 
-  if (qtyInput) {
-    qtyInput.addEventListener('input', validateQuantity);
-  }
+            <td>
+                <input type="number" step="0.001" name="quantity_used[]"
+                    class="form-control form-control-sm"
+                    value="${qty}" required>
+            </td>
 
-  function validateQuantity() {
-    const qty = parseFloat(qtyInput.value) || 0;
-    if (qty > currentStock && currentStock > 0) {
-      warning.style.display = 'inline';
-      saveBtn.disabled = true;
-    } else {
-      warning.style.display = 'none';
-      saveBtn.disabled = false;
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-danger remove-row">
+                    Remove
+                </button>
+            </td>
+        `;
+
+        // Add delete button event
+        tr.querySelector('.remove-row').addEventListener('click', () => tr.remove());
+
+        return tr;
     }
-  }
+
+    // ADD ROW event
+    if (addBtn) {
+        addBtn.addEventListener('click', () => {
+
+            const selected = selectInventory.options[selectInventory.selectedIndex];
+            const invId = selectInventory.value;
+            const label = selected ? selected.dataset.label : '';
+            const unit = selected ? selected.dataset.unit : '';
+            const qty = qtyInput.value || '';
+
+            // Validate inventory item
+            if (!invId) {
+                alert('Please select an ingredient.');
+                return;
+            }
+
+            // Validate quantity
+            if (!qty || parseFloat(qty) <= 0) {
+                alert('Please enter a valid quantity.');
+                return;
+            }
+
+            // Create row
+            const row = createRow(invId, label, unit, qty);
+            rowsTbody.appendChild(row);
+
+            // Reset UI
+            selectInventory.selectedIndex = 0;
+            qtyInput.value = '';
+        });
+    }
+
+    $(function () {
+        $('#ProductListTable').DataTable({
+            responsive: true,
+            autoWidth: true,
+            pageLength: 10,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+            }
+        });
+    });
+
 });
-
-
 </script>
 @endpush
+
+
+@endsection

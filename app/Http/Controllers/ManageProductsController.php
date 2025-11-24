@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductRequirement;
 use App\Models\InventoryItem;
+use App\Models\ProductHistoryLog;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+
 
 class ManageProductsController extends Controller
 {
@@ -24,7 +27,7 @@ class ManageProductsController extends Controller
         $avgProfitMargin = round($products->avg(fn($p) => $p->profit_margin) ?? 0, 2);
 
         // Inventory items for requirement modal
-        $inventoryItems = InventoryItem::all();
+        $inventoryItems = InventoryItem::where('total_stock', '>', 0)->get();
 
         return view('products.index', compact(
             'products',
@@ -38,30 +41,121 @@ class ManageProductsController extends Controller
     }
 
     // Store New Product ( for default status = Available)
+    // inside ManageProductsController
+
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'cost' => 'required|numeric|min:0',
-            'status' => 'nullable|string|in:Available',
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'cost' => 'required|numeric|min:0',
+        'inventory_item_id.*' => 'nullable|integer|exists:inventory_items,id',
+        'quantity_used.*' => 'nullable|numeric|min:0',
+    ]);
+
+    DB::beginTransaction();
+    try {
+
+        // 1) Create the new product
+        $product = Product::create([
+            'name' => $request->name,
+            'price' => $request->price,
+            'cost' => $request->cost,
+            'status' => 'Available',
         ]);
 
-        // Default status = Available
-        $validated['status'] = $validated['status'] ?? 'Available';
+        // 2) Loop through ingredient requirements
+        $inventoryIds = $request->inventory_item_id ?? [];
+        $quantities   = $request->quantity_used ?? [];
 
-        $product = Product::create($validated);
+        $historyRequirements = []; // for history log only
 
-        // Only refresh availability if method exists AND requirements exist
-        if (method_exists($product, 'refreshAvailability') && $product->requirements()->exists()) {
-            $product->refreshAvailability();
+        for ($i = 0; $i < count($inventoryIds); $i++) {
+
+            $invId = $inventoryIds[$i];
+            $qty   = $quantities[$i];
+
+            if (!$invId || !$qty) continue;
+
+            $inventory = InventoryItem::find($invId);
+
+            if (!$inventory) continue;
+
+            // 2A: Create ProductRequirement record
+            ProductRequirement::create([
+                'product_id' => $product->id,
+                'inventory_item_id' => $invId,
+                'quantity_used' => $qty,
+                'requirement_code' => 'PREQ-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT)
+            ]);
+
+            // 2B: Deduct stock
+            $inventory->total_stock -= $qty;
+            if ($inventory->total_stock < 0) {
+                $inventory->total_stock = 0;
+            }
+            $inventory->updateStatus();  // updates Available / Low Stock / Out of Stock
+            $inventory->save();
+
+            // 2C: Prepare history log requirement entry
+            $historyRequirements[] = [
+                'item' => $inventory->item_category,
+                'qty_used' => $qty,
+                'unit' => $inventory->quantity_unit
+            ];
         }
 
-        if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'product' => $product]);
-        }
+        // 3) Save Product History Log
+        ProductHistoryLog::create([
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'action_type' => 'Add',
+            'reason' => 'New product added',
+            'user_id' => Auth::id(),
+            'requirements' => $historyRequirements
+        ]);
 
-        return redirect()->back()->with('success', 'Product added successfully!');
+        DB::commit();
+        return redirect()->route('products.index')->with('success', 'Product added successfully!');
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return redirect()->back()->with('error', $e->getMessage());
+    }
+}
+
+public function showHistory()
+    {
+        // ALL LOGS (latest first)
+        $logs = ProductHistoryLog::with('user')->orderBy('created_at', 'desc')->get();
+
+        // Total changes this month
+        $totalChangesThisMonth = ProductHistoryLog::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+
+        // Last change employee
+        $lastLog = ProductHistoryLog::orderBy('created_at', 'desc')->first();
+        $lastEmployee = $lastLog?->user?->name ?? 'N/A';
+        $lastDate = $lastLog?->created_at?->format('Y-m-d H:i') ?? 'N/A';
+
+        // Most frequently updated product
+        $frequent = ProductHistoryLog::select('product_name', DB::raw('COUNT(*) as count'))
+            ->groupBy('product_name')
+            ->orderBy('count', 'desc')
+            ->first();
+
+        $topProduct = $frequent->product_name ?? 'N/A';
+        $topProductCount = $frequent->count ?? 0;
+
+        return view('products-history.history', compact(
+            'logs',
+            'totalChangesThisMonth',
+            'lastEmployee',
+            'lastDate',
+            'topProduct',
+            'topProductCount'
+        ));
     }
 
     // Update Product ( for available or discontinued only)
@@ -114,14 +208,13 @@ class ManageProductsController extends Controller
         return redirect()->route('products.index')->with('success', 'Product deleted successfully!');
     }
 
-    // REQUIREMENTS CRUD
     // Add Requirement
     public function addRequirement(Request $request)
     {
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'inventory_item_id' => 'required|exists:inventory_items,id',
-            'quantity_used' => 'required|numeric|min:0.0001',
+            'quantity_used' => 'required|numeric|min:1',
         ]);
 
         $req = ProductRequirement::create([
@@ -143,6 +236,21 @@ class ManageProductsController extends Controller
         return redirect()->back()->with('success', 'Requirement added successfully!');
     }
 
+    public function showHistoryDetails($id)
+    {
+        $log = ProductHistoryLog::findOrFail($id);
+
+        return response()->json([
+            'id' => $log->id,
+            'product_name' => $log->product_name,
+            'action_type' => $log->action_type,
+            'reason' => $log->reason,
+            'date' => $log->created_at->format('Y-m-d H:i:s'),
+            'requirements' => $log->requirements ?? []
+        ]);
+    }
+
+
     // Update Requirement
     public function updateRequirement(Request $request, $id)
     {
@@ -150,7 +258,7 @@ class ManageProductsController extends Controller
 
         $validated = $request->validate([
             'inventory_item_id' => 'required|exists:inventory_items,id',
-            'quantity_used' => 'required|numeric|min:0.0001',
+            'quantity_used' => 'required|numeric|min:1',
         ]);
 
         $req->update($validated);

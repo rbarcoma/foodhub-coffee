@@ -74,16 +74,7 @@
         </button>
     </div>
     <div class="card-body">
-        <div class="d-flex mb-3 gap-2">
-            <input type="text" class="form-control" placeholder="Search items...">
-            <select class="form-select w-auto">
-                <option>All Types</option>
-            </select>
-            <select class="form-select w-auto">
-                <option>All Status</option>
-            </select>
-        </div>
-        <table class="table table-bordered table-striped align-middle">
+        <table id="inventoryTable" class="table table-bordered table-striped align-middle">
             <thead class="table-light">
                 <tr>
                     <th>Item Category</th>
@@ -113,10 +104,10 @@
                             @endif
                         </td>
                         <td>
-                        <!-- EDIT -->
+                            <!-- EDIT -->
                             <button class="btn btn-sm btn-outline-primary"
                                     data-bs-toggle="modal"
-                                    data-bs-target="#editModal{{ $item->id }}"> EDIT
+                                    data-bs-target="#editItemModal{{ $item->id }}"> EDIT
                             </button>
                             <!-- DELETE BUTTON -->
                             <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteItemModal{{ $item->id }}">
@@ -159,10 +150,10 @@
                     </div>
                     {{-- END DELETE MODAL --}}
                     {{-- START EDIT PASSWORD CONFIRMATION MODAL --}}
-                    <div class="modal fade" id="editPasswordModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+                    {{-- <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
-                                <form action="{{ route('inventory.verifyEditPassword', $item->id) }}" method="POST">
+                                <form action="{{ route('inventory.verifyPassword', $item->id) }}" method="POST">
                                     @csrf
                                     <div class="modal-header bg-dark text-white">
                                         <h5 class="modal-title">Confirm Edit</h5>
@@ -192,44 +183,37 @@
                                 </form>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     {{-- END EDIT PASSWORD CONFIRMATION MODAL --}}
+
                     <!-- EDIT MODAL -->
-                    <div class="modal fade" id="editModal{{ $item->id }}" tabindex="-1"
-                        aria-labelledby="editModalLabel{{ $item->id }}" aria-hidden="true">
+                    <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
+                        aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content border-0 shadow-sm">
-                                <form action="{{ route('inventory.preUpdateItem', $item->id) }}" method="POST">
+                                <form action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
                                     @csrf
+                                    @method('PUT')
 
                                     <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title" id="editModalLabel{{ $item->id }}">Edit Inventory Item</h5>
+                                        <h5 class="modal-title" id="editItemModalLabel{{ $item->id }}">Edit Inventory Item</h5>
                                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                     </div>
 
                                     <div class="modal-body">
                                         <div class="mb-3">
                                             <label class="form-label">Item Category</label>
-                                            <input type="text" name="item_category" value="{{ old('item_category', $item->item_category) }}" class="form-control @error('item_category') is-invalid @enderror" required>
-                                            @error('item_category')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            <input type="text" name="item_category" value="{{ $item->item_category }}" class="form-control" required>
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label">Type</label>
-                                            <input type="text" name="type" value="{{ old('type', $item->type) }}" class="form-control @error('type') is-invalid @enderror" required>
-                                            @error('type')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            <input type="text" name="type" value="{{ $item->type }}" class="form-control" required>
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label">Quantity Unit</label>
-                                            <input type="text" name="quantity_unit" value="{{ old('quantity_unit', $item->quantity_unit) }}" class="form-control @error('quantity_unit') is-invalid @enderror" required>
-                                            @error('quantity_unit')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            <input type="text" name="quantity_unit" value="{{ $item->quantity_unit }}" class="form-control" required>
                                         </div>
 
                                         <div class="mb-3">
@@ -239,16 +223,13 @@
 
                                         <div class="mb-3">
                                             <label class="form-label">Reorder Level</label>
-                                            <input type="number" name="reorder_level" value="{{ old('reorder_level', $item->reorder_level) }}" class="form-control @error('reorder_level') is-invalid @enderror" min="1" required>
-                                            @error('reorder_level')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            <input type="number" name="reorder_level" value="{{ $item->reorder_level }}" class="form-control" min="1" required>
                                         </div>
                                     </div>
 
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-dark" id="editPasswordModal{{ $item->id }}">Save Changes</button>
+                                        <button type="submit" class="btn btn-dark">Save Changes</button>
                                     </div>
                                 </form>
                             </div>
@@ -302,7 +283,7 @@
     </div>
 
     <div class="card-body">
-        <table class="table table-bordered table-striped align-middle">
+        <table id="inventoryBatchTable" class="table table-bordered table-striped align-middle">
             <thead class="table-light">
                 <tr>
                     <th>Item Category</th>
@@ -429,134 +410,10 @@
     </div>
 </div>
 
-{{-- Supplier Details Table --}}
-
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Supplier Details Table</h6>
-        <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
-            + Add New Supplier
-        </button>
-    </div>
-
-    <div class="card-body">
-        <table class="table table-bordered table-striped align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Company Name</th>
-                    <th>Contact</th>
-                    <th>Email</th>
-                    <th>Address</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($suppliers as $supplier)
-                    <tr>
-                        <td>{{ $supplier->company_name }}</td>
-                        <td>{{ $supplier->contact }}</td>
-                        <td>{{ $supplier->email }}</td>
-                        <td>{{ $supplier->address }}</td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"
-                                data-bs-toggle="modal"
-                                data-bs-target="#editSupplierModal{{ $supplier->id }}">
-                                EDIT
-                            </button>
-
-                            <button class="btn btn-sm btn-outline-danger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#deleteSupplierModal{{ $supplier->id }}">
-                                DELETE
-                            </button>
-                        </td>
-                    </tr>
-
-                    {{-- EDIT SUPPLIER MODAL --}}
-                    <div class="modal fade" id="editSupplierModal{{ $supplier->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <form action="{{ route('inventory.updateSupplier', $supplier->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title">Edit Supplier</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div class="mb-2">
-                                            <label class="form-label">Company Name</label>
-                                            <input type="text" name="company_name" class="form-control"
-                                                value="{{ $supplier->company_name }}" required>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label">Contact</label>
-                                            <input type="text" name="contact" class="form-control"
-                                                value="{{ $supplier->contact }}" required>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label">Email</label>
-                                            <input type="email" name="email" class="form-control"
-                                                value="{{ $supplier->email }}" required>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label">Address</label>
-                                            <input type="text" name="address" class="form-control"
-                                                value="{{ $supplier->address }}" required>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-dark">Save Changes</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{--  DELETE SUPPLIER MODAL with Password Protected --}}
-                    <div class="modal fade" id="deleteSupplierModal{{ $supplier->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <form action="{{ route('inventory.deleteSupplier', $supplier->id) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title">Delete Supplier</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>
-                                            Please input your password to proceed with
-                                            <span class="text-danger">DELETION</span>.
-                                        </p>
-                                        <div class="mb-2">
-                                            <label class="form-label">Password</label>
-                                            <input name="password" type="password" placeholder="Enter your password"
-                                                required class="form-control @error('password') is-invalid @enderror">
-                                            @error('password')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                                        <button class="btn btn-danger" type="submit">Proceed</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
-
 
 {{-- Inventory Activity Log Table --}}
 
-<div class="card shadow-sm">
+{{-- <div class="card shadow-sm">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h6 class="fw-bold m-0 font-weight-bold">Inventory Activity Log Table</h6>
     </div>
@@ -598,7 +455,7 @@
             </tbody>
         </table>
     </div>
-</div>
+</div> --}}
 
      {{-- ADD INVENTORY ITEM MODAL --}}
 
@@ -695,54 +552,9 @@
     </div>
 </div>
 
-{{-- ADD SUPPLIER MODAL --}}
 
-<div class="modal fade" id="addSupplierModal" tabindex="-1" aria-labelledby="addSupplierModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-sm">
-            <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title" id="addSupplierModalLabel">Add New Supplier</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
 
-            <form action="{{ route('inventory.addSupplier') }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Company Name</label>
-                        <select name="company_name" class="form-select" required>
-                            @foreach ($uniqueSuppliers as $supplierName)
-                                <option value="{{ $supplierName }}">{{ $supplierName }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Contact</label>
-                        <input type="text" name="contact" class="form-control" placeholder="Contact Number" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control" placeholder="Email" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Address</label>
-                        <textarea name="address" class="form-control" placeholder="Address" rows="2" required></textarea>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-dark">Save Supplier</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-@push('scripts')
+@push('js')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -813,26 +625,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Open edit password modal if session has it
-    @if(session('open_edit_password_modal'))
-        var editPasswordModalId = 'editPasswordModal{{ session('open_edit_password_modal') }}';
-        var editPasswordModalElement = document.getElementById(editPasswordModalId);
-        if (editPasswordModalElement) {
-            var editPasswordModal = new bootstrap.Modal(editPasswordModalElement);
-            editPasswordModal.show();
-        }
-    @endif
-
-    // Open edit modal if session has it (for validation errors)
-    @if(session('open_edit_modal'))
-        var editModalId = 'editModal{{ session('open_edit_modal') }}';
-        var editModalElement = document.getElementById(editModalId);
-        if (editModalElement) {
-            var editModal = new bootstrap.Modal(editModalElement);
-            editModal.show();
-        }
-    @endif
-
     // Most Used Stocks Chart
     const ctx = document.getElementById('mostUsedChart');
     if (ctx) {
@@ -864,9 +656,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    $(function () {
+        $('#inventoryTable').DataTable({
+            responsive: true,
+            autoWidth: true,
+            pageLength: 10,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+            }
+        });
+    });
+
+    $(function () {
+        $('#inventoryBatchTable').DataTable({
+            responsive: true,
+            autoWidth: true,
+            pageLength: 10,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+            }
+        });
+    });
 
 });
 </script>
 @endpush
 
 @endsection
+
+

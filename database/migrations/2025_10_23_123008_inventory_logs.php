@@ -4,36 +4,26 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
-    /**
-     * Run the migrations.
-     */
+return new class extends Migration {
     public function up(): void
     {
         Schema::create('inventory_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('inventory_id')->nullable()->constrained('inventory_items')->onDelete('cascade');
-            $table->foreignId('batch_id')->nullable()->constrained('inventory_batches')->onDelete('cascade');
-            $table->integer('staff_id')->nullable();
-            $table->string('action_type');
-            $table->integer('quantity_changed');
-            $table->integer('previous_quantity')->nullable();
-            $table->integer('new_quantity')->nullable();
-            $table->decimal('unit_cost', 10, 2)->nullable();
-            $table->decimal('total_cost', 10, 2)->nullable();
-            $table->text('reason')->nullable();
-            $table->timestamp('date_time')->useCurrent();
+            $table->foreignId('inventory_item_id')->constrained('inventory_items')->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('action')->nullable(); // Deduct, Add, Adjustment
+            $table->decimal('quantity', 12, 3)->default(0);
+            $table->decimal('previous_stock', 12, 3)->default(0);
+            $table->decimal('new_stock', 12, 3)->default(0);
+            $table->string('reference_type')->nullable(); // e.g. ProductRequirement
+            $table->unsignedBigInteger('reference_id')->nullable(); // e.g. product_requirement id
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
-
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('inventory_logs');
     }
 };

@@ -9,7 +9,11 @@ use Illuminate\Support\Facades\Redirect;
 use App\Http\Controllers\ManageInventoryController;
 use App\Http\Controllers\ManageProductsController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SaleHistoryController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ProductHistoryController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 
@@ -122,10 +126,10 @@ Route::controller(StockController::class)->middleware('auth')->group(function(){
 Route::controller(ManageInventoryController::class)->middleware('auth')->group(function () {
     Route::get('/manage-inventory', 'index')->name('inventory.index');
     Route::post('/manage-inventory/item/add', 'addItem')->name('inventory.addItem');
-    Route::post('/manage-inventory/item/pre-update/{id}', 'preUpdateItem')->name('inventory.preUpdateItem');
-    Route::post('/manage-inventory/item/verify-edit-password/{id}', 'verifyEditPassword')->name('inventory.verifyEditPassword');
     Route::put('/manage-inventory/item/update/{id}', 'updateItem')->name('inventory.updateItem');
     Route::delete('/manage-inventory/item/delete/{id}', 'deleteItem')->name('inventory.deleteItem');
+
+    Route::post('/manage-inventory/item/verify-password/{id}', 'verifyPassword')->name('inventory.verifyPassword');
 
     Route::post('/manage-inventory/batch/add', 'addBatch')->name('inventory.addBatch');
     Route::put('/manage-inventory/batch/update/{id}', 'updateBatch')->name('inventory.updateBatch');
@@ -159,6 +163,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/sales/history', [SaleController::class, 'history'])->name('sales.history'); // optional
 });
 
+Route::controller(SaleHistoryController::class)->middleware('auth')->group(function () {
+        Route::get('/sale-history', 'index')->name('sale.history');
+        Route::get('/sale-history/export/pdf', 'exportPDF')->name('sales.exportPDF');
+        Route::get('/sale-history/export/excel', 'exportExcel')->name('sales.exportExcel');
+});
+
 // Route::post('/confirm-password', function (Request $request) {
 //     $request->validate([
 //         'password' => 'required|string',
@@ -172,7 +182,32 @@ Route::middleware(['auth'])->group(function () {
 //     return response()->json(['success' => false]);
 // })->middleware('auth')->name('password.confirm');
 
-Route::controller(SaleController::class)->middleware('auth')->group(function () {
-    Route::get('/sales/export/pdf', 'exportPDF')->name('sales.exportPDF');
-    Route::get('/sales/export/excel', 'exportExcel')->name('sales.exportExcel');
+// Route::controller(SaleController::class)->middleware('auth')->group(function () {
+//     Route::get('/sales/export/pdf', 'exportPDF')->name('sales.exportPDF');
+//     Route::get('/sales/export/excel', 'exportExcel')->name('sales.exportExcel');
+// });
+
+
+
+Route::get('/product-history', [ProductHistoryController::class, 'index'])->name('product.history');
+
+Route::get('/product-history', [ManageProductsController::class, 'showHistory'])->name('product.history');
+Route::get('/product-history/{id}', [ManageProductsController::class, 'showHistoryDetails']);
+
+Route::controller(SupplierController::class)->middleware('auth')->group(function () {
+        Route::get('/suppliers', 'index')->name('suppliers.index');
+        Route::post('/suppliers/add', 'store')->name('suppliers.store');
+        Route::put('/suppliers/update/{id}', 'update')->name('suppliers.update');
+        Route::delete('/suppliers/delete/{id}', 'destroy')->name('suppliers.destroy');
 });
+
+Route::controller(ProfileController::class)->middleware('auth')->group(function () {
+        Route::get('/profile', 'index')->name('profile.index');
+        Route::post('/profile/update', 'updateProfile')->name('profile.update');
+        Route::post('/profile/password', 'updatePassword')->name('profile.password');
+        Route::get('/profile/login-history', 'loginHistory')->name('profile.loginHistory');
+});
+
+
+
+

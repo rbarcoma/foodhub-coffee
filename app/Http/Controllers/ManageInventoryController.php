@@ -253,29 +253,8 @@ class ManageInventoryController extends Controller
         return redirect()->route('inventory.index')->with('success', 'Item deleted successfully!');
     }
 
-    // PRE-UPDATE ITEM: Store edited data in session and open password modal
-    public function preUpdateItem(Request $request, $id)
-    {
-        try {
-            $validated = $request->validate([
-                'item_category' => 'required|string|max:255',
-                'type' => 'required|string|max:255',
-                'quantity_unit' => 'required|string|max:100',
-                'reorder_level' => 'required|integer|min:1',
-            ]);
-
-            // Store the edited data in session
-            session(['edit_item_data' => $validated, 'edit_item_id' => $id]);
-
-            // Redirect back to open the password modal
-            return redirect()->back()->with('open_edit_password_modal', $id);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return redirect()->back()->withInput()->withErrors($e->errors())->with('open_edit_modal', $id);
-        }
-    }
-
-    // VERIFY EDIT PASSWORD
-    public function verifyEditPassword($id, Request $request)
+    // // EDIT INVENTORY ITEM MODAL VERIFY PASSWORD
+    public function verifyPassword($id, Request $request)
     {
         $auth = Auth::user();
 
@@ -284,27 +263,10 @@ class ManageInventoryController extends Controller
                 ->route('inventory.index')
                 ->withErrors(['password' => 'Password did not match!'])
                 ->with('edit_password_error', 'Password did not match!')
-                ->with('open_edit_password_modal', $id);
+                ->with('open_password_modal_id', $id);
         }
 
-        // Password correct, proceed to update
-        $editData = session('edit_item_data');
-        $editId = session('edit_item_id');
-
-        if (!$editData || $editId != $id) {
-            return redirect()->route('inventory.index')->with('error', 'Edit data not found.');
-        }
-
-        $item = InventoryItem::findOrFail($id);
-        $item->update($editData);
-        $item->updateStatus();
-
-        $this->refreshAffectedProducts($item);
-
-        // Clear session data
-        session()->forget(['edit_item_data', 'edit_item_id']);
-
-        return redirect()->route('inventory.index')->with('success', 'Item updated successfully!');
+        return redirect()->route('inventory.index')->with('open_password_modal_id', $id);
     }
 
 
