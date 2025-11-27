@@ -190,6 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     $(function () {
         $('#ProductHistoryLogs').DataTable({
+            order: [], // DataTable will NOT override your backend sorting
             responsive: true,
             autoWidth: true,
             pageLength: 10,

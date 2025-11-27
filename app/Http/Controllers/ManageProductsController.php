@@ -196,16 +196,14 @@ public function showHistory()
 
 
         if (!Hash::check($requestpassword, $authPassword)) {
-            return redirect()->route('products.index')
-                ->withErrors(['password' => 'Password did not match!'])
-                ->with('password_error', 'Password did not match!');
+            return redirect()->back()->with('error', 'Incorrect password.');
         }
 
 
         $product = Product::findOrFail($id);
         $product->delete();
 
-        return redirect()->route('products.index')->with('success', 'Product deleted successfully!');
+        return redirect()->back()->with('success', 'Product deleted successfully!');
     }
 
     // Add Requirement

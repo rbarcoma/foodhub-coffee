@@ -22,7 +22,7 @@
                     @endif
 
                     <div class="mt-2">
-                        <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit Profile</button>
+                        <button class="btn btn-sm btn-outline-dark" data-toggle="modal" data-target="#editProfileModal">Edit Profile</button>
                     </div>
                 </div>
 
@@ -38,7 +38,7 @@
                         <label class="small text-muted">Contact Number</label>
                         <div class="form-control" readonly>{{ $user->contact ?? '-' }}</div>
                     </div>
-                    
+
                     <div class="mb-2">
                         <label class="small text-muted">Email</label>
                         <div class="form-control" readonly>{{ $user->email }}</div>
@@ -76,7 +76,7 @@
         </div>
 
         <div class="mt-3">
-            <button class="btn btn-outline-secondary btn-block w-100 mb-1"  data-bs-toggle="modal" data-bs-target="#changePasswordModal" >Change Password</button>
+            <button class="btn btn-outline-secondary btn-block w-100 mb-1"  data-toggle="modal" data-target="#changePasswordModal" >Change Password</button>
         </div>
     </div>
 </div>
@@ -125,7 +125,7 @@
             @csrf
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title">Edit Profile</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
@@ -159,7 +159,7 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-dark">Save Changes</button>
             </div>
         </form>
@@ -173,7 +173,7 @@
             @csrf
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title">Change Password</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
@@ -194,7 +194,7 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-dark">Change Password</button>
             </div>
         </form>
@@ -212,7 +212,7 @@
 @stop
 
 @section('js')
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> --}}
 <script>
 function previewAvatar(e){
     const img = document.getElementById('avatarPreview');

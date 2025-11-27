@@ -71,3 +71,4 @@
     @stack('scripts')
 </body>
 </html>
+

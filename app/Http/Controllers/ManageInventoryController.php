@@ -137,7 +137,7 @@ class ManageInventoryController extends Controller
 
         $this->refreshAffectedProducts($item);
 
-        return redirect()->back()->with('success', 'Batch added and inventory updated successfully!');
+        return redirect()->back()->with('success', 'Batch added successfully!');
     }
 
     //  UPDATE ITEM
@@ -187,7 +187,7 @@ class ManageInventoryController extends Controller
 
         $this->refreshAffectedProducts($item);
 
-        return redirect()->back()->with('success', 'Batch and inventory updated successfully!');
+        return redirect()->back()->with('success', 'Batch updated successfully!');
     }
 
     // DELETE BATCH
@@ -197,9 +197,7 @@ class ManageInventoryController extends Controller
         $auth = Auth::user();
 
         if (!Hash::check($requestPassword, $auth->password)) {
-            return redirect()->back()
-                ->withErrors(['password' => 'Password did not match!'])
-                ->with('password_error', 'Password did not match!');
+            return redirect()->back()->with('error', 'Password did not match!');
         }
 
         $batch = InventoryBatch::findOrFail($id);
@@ -215,7 +213,7 @@ class ManageInventoryController extends Controller
 
         $batch->delete();
 
-        return redirect()->back()->with('success', 'Batch deleted and inventory updated successfully!');
+        return redirect()->back()->with('success', 'Batch deleted successfully!');
     }
 
 
@@ -241,10 +239,7 @@ class ManageInventoryController extends Controller
         $authPassword = $auth->password;
 
         if (!Hash::check($requestPassword, $auth->password)) {
-            return redirect()->route('inventory.index')
-                ->withErrors(['password' => 'Password did not match!'])
-                ->with('password_error', 'Password did not match!')
-                ->with('open_modal_id', $id);
+            return redirect()->back()->with('error', 'Incorrect password.')->with('open_modal_id', $id);
         }
 
         $item = InventoryItem::findOrFail($id);

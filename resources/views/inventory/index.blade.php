@@ -2,28 +2,27 @@
 @extends('adminlte::page')
 
 @section('content')
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> --}}
 
 <h3 class="mb-1 pt-2 font-weight-bold">Manage Inventory</h3>
 <p class="text-muted">Welcome to this beautiful panel.</p>
 
-@if(session('password_error'))
-  <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      {{ session('password_error') }}
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-        <span aria-hidden="true" class="text-light">&times;</span>
-      </button>
-  </div>
-  @endif
-
-  @if(session('edit_password_error'))
-  <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      {{ session('edit_password_error') }}
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-        <span aria-hidden="true" class="text-light">&times;</span>
-      </button>
-  </div>
-  @endif
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true" class="text-light">&times;</span>
+        </button>
+    </div>
+@endif
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true" class="text-light">&times;</span>
+        </button>
+    </div>
+@endif
 
 <div class="row g-3 mb-4">
     <div class="col-md-3">
@@ -69,7 +68,7 @@
 <div class="card shadow-sm mb-4">
     <div class="card-header bg-white d-flex align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Inventory Items Table</h6>
-        <button class="btn btn-dark btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addItemModal">
+        <button class="btn btn-dark btn-sm px-3" data-toggle="modal" data-target="#addItemModal">
            + Add Item
         </button>
     </div>
@@ -106,11 +105,11 @@
                         <td>
                             <!-- EDIT -->
                             <button class="btn btn-sm btn-outline-primary"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#editItemModal{{ $item->id }}"> EDIT
+                                    data-toggle="modal"
+                                    data-target="#editItemModal{{ $item->id }}"> EDIT
                             </button>
                             <!-- DELETE BUTTON -->
-                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteItemModal{{ $item->id }}">
+                            <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteItemModal{{ $item->id }}">
                                 DELETE
                             </button>
                         </td>
@@ -124,7 +123,7 @@
                                     @method('DELETE')
                                     <div class="modal-header bg-dark text-white">
                                         <h5 class="modal-title">Delete Product</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                     </div>
                                     <div class="modal-body">
                                         <label for="form-label">
@@ -141,7 +140,7 @@
                                         </div>
                                     </div>
                                     <div class="modal-footer">
-                                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                        <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
                                         <button class="btn btn-danger" type="submit">Proceed</button>
                                     </div>
                                 </form>
@@ -197,7 +196,7 @@
 
                                     <div class="modal-header bg-dark text-white">
                                         <h5 class="modal-title" id="editItemModalLabel{{ $item->id }}">Edit Inventory Item</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                     </div>
 
                                     <div class="modal-body">
@@ -228,7 +227,7 @@
                                     </div>
 
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                         <button type="submit" class="btn btn-dark">Save Changes</button>
                                     </div>
                                 </form>
@@ -277,7 +276,7 @@
 <div class="card shadow-sm mb-4">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Inventory Batch Items Table</h6>
-        <button class="btn btn-dark btn-sm px-2" data-bs-toggle="modal" data-bs-target="#addBatchModal">
+        <button class="btn btn-dark btn-sm px-2" data-toggle="modal" data-target="#addBatchModal">
            + Add Batch Item
         </button>
     </div>
@@ -308,11 +307,11 @@
                             <td>{{ $batch->expiry_date ?? '—' }}</td>
                             <td>
                                 <!-- Edit Button -->
-                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editBatchModal{{ $batch->id }}">
+                                <button class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#editBatchModal{{ $batch->id }}">
                                     EDIT
                                 </button>
                                 <!-- Delete Button -->
-                                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteBatchModal{{ $batch->id }}" >DELETE</button>
+                                 <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteBatchModal{{ $batch->id }}" >DELETE</button>
                             </td>
                         </tr>
 
@@ -325,7 +324,7 @@
                                         @method('DELETE')
                                         <div class="modal-header bg-dark text-white">
                                             <h5 class="modal-title">Delete Product</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body">
                                             <label for="form-label">
@@ -342,7 +341,7 @@
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                            <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
                                             <button class="btn btn-danger" type="submit">Proceed</button>
                                         </div>
                                     </form>
@@ -361,7 +360,7 @@
 
                                         <div class="modal-header bg-dark text-white">
                                             <h5 class="modal-title" id="editBatchModalLabel{{ $batch->id }}">Edit Batch</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                         </div>
 
                                         <div class="modal-body">
@@ -397,7 +396,7 @@
                                         </div>
 
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                             <button type="submit" class="btn btn-dark">Save Changes</button>
                                         </div>
                                     </form>
@@ -464,7 +463,7 @@
         <div class="modal-content border-0 shadow-sm">
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title" id="addItemModalLabel">Add Inventory Item</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
             <form action="{{ route('inventory.addItem') }}" method="POST">
                 @csrf
@@ -491,7 +490,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-dark">Save Item</button>
                 </div>
             </form>
@@ -505,7 +504,7 @@
         <div class="modal-content border-0 shadow-sm">
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title" id="addBatchModalLabel">Add Inventory Batch Item</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
             <form action="{{ route('inventory.addBatch') }}" method="POST">
                 @csrf
@@ -544,7 +543,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-dark">Save Batch</button>
                 </div>
             </form>
@@ -555,7 +554,7 @@
 
 
 @push('js')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> --}}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Add Item

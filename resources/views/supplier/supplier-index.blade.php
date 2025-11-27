@@ -9,10 +9,28 @@
 
 @section('content')
 
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true" class="text-light">&times;</span>
+        </button>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true" class="text-light">&times;</span>
+        </button>
+    </div>
+@endif
+
 <div class="card shadow-sm mb-4">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h6 class="fw-bold m-0">Supplier Details Table</h6>
-        <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+        <button class="btn btn-dark btn-sm" data-toggle="modal" data-target="#addSupplierModal">
             + Add New Supplier
         </button>
     </div>
@@ -36,13 +54,13 @@
                         <td>{{ $supplier->email }}</td>
                         <td>{{ $supplier->address }}</td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                data-bs-target="#editSupplierModal{{ $supplier->id }}">
+                            <button class="btn btn-sm btn-outline-primary" data-toggle="modal"
+                                data-target="#editSupplierModal{{ $supplier->id }}">
                                 EDIT
                             </button>
 
-                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
-                                data-bs-target="#deleteSupplierModal{{ $supplier->id }}">
+                            <button class="btn btn-sm btn-outline-danger" data-toggle="modal"
+                                data-target="#deleteSupplierModal{{ $supplier->id }}">
                                 DELETE
                             </button>
                         </td>
@@ -109,7 +127,7 @@
                                     <div class="modal-body">
                                         <p>Please enter your password to confirm <span class="text-danger">DELETION</span>.</p>
 
-                                        <input type="password" name="password" class="form-control" required>
+                                        <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
                                     </div>
 
                                     <div class="modal-footer">
@@ -170,9 +188,8 @@
     </div>
 </div>
 
-@endsection
 
-@section('js')
+@push('js')
 <script>
     $(function () {
         $('#SupplierDetailsTable').DataTable({
@@ -186,4 +203,6 @@
         });
     });
 </script>
+@endpush
+
 @endsection
