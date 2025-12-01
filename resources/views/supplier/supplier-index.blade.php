@@ -76,7 +76,7 @@
 
                                     <div class="modal-header bg-dark text-white">
                                         <h5 class="modal-title">Edit Supplier</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                     </div>
 
                                     <div class="modal-body">
@@ -103,8 +103,8 @@
                                     </div>
 
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-dark">Save</button>
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
                                     </div>
                                 </form>
                             </div>
@@ -121,7 +121,7 @@
 
                                     <div class="modal-header bg-dark text-white">
                                         <h5 class="modal-title">Delete Supplier</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                     </div>
 
                                     <div class="modal-body">
@@ -131,7 +131,7 @@
                                     </div>
 
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                         <button type="submit" class="btn btn-danger">Delete</button>
                                     </div>
 
@@ -152,7 +152,7 @@
         <div class="modal-content border-0 shadow-sm">
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title" id="addSupplierModalLabel">Add New Supplier</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
 
             <form action="{{ route('suppliers.store') }}" method="POST">
@@ -180,8 +180,8 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-dark">Save Supplier</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Supplier</button>
                 </div>
             </form>
         </div>

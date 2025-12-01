@@ -156,7 +156,7 @@
                                     @csrf
                                     <div class="modal-header bg-dark text-white">
                                         <h5 class="modal-title">Confirm Edit</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                     </div>
 
                                     <div class="modal-body">
@@ -176,7 +176,7 @@
                                     </div>
 
                                     <div class="modal-footer">
-                                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                                        <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
                                         <button class="btn btn-primary" type="submit">Proceed</button>
                                     </div>
                                 </form>
@@ -228,7 +228,7 @@
 
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-dark">Save Changes</button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
                                     </div>
                                 </form>
                             </div>
@@ -397,7 +397,7 @@
 
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                            <button type="submit" class="btn btn-dark">Save Changes</button>
+                                            <button type="submit" class="btn btn-primary">Save Changes</button>
                                         </div>
                                     </form>
                                 </div>
@@ -491,7 +491,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-dark">Save Item</button>
+                    <button type="submit" class="btn btn-success">Save Item</button>
                 </div>
             </form>
         </div>
@@ -509,13 +509,27 @@
             <form action="{{ route('inventory.addBatch') }}" method="POST">
                 @csrf
                 <div class="modal-body">
-                    <div class="mb-3">
+                    {{-- <div class="mb-3">
                         <label class="form-label">Item Category</label>
                         <select name="item_id" class="form-select" required>
                             @foreach ($items as $item)
                                 <option value="{{ $item->id }}">{{ $item->item_category }}</option>
                             @endforeach
                         </select>
+                    </div> --}}
+
+
+                    <div class="form-floating">
+                        <div class="mb-3">
+                            <label class="form-label">Item Category</label>
+                            <select name="item_id" class="form-control" required>
+                                @foreach ($items as $item)
+                                    <option value="{{ $item->id }}">
+                                        {{ $item->item_category }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Branch Title</label>
@@ -529,9 +543,17 @@
                         <label class="form-label">Unit Cost (₱)</label>
                         <input type="number" step="0.01" name="unit_cost" class="form-control" placeholder="Unit Cost of Product" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Supplier</label>
-                        <input type="text" name="supplier" class="form-control" placeholder="Enter supplier name" required>
+                    <div class="form-floating">
+                        <div class="mb-3">
+                            <label class="form-label">Supplier</label>
+                            <select name="supplier" class="form-control" required>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier->company_name }}">
+                                        {{ $supplier->company_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Obtained Date</label>
@@ -544,7 +566,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-dark">Save Batch</button>
+                    <button type="submit" class="btn btn-success">Save Batch</button>
                 </div>
             </form>
         </div>

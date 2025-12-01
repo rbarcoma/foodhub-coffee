@@ -3,8 +3,6 @@
 @section('title', 'Sale History')
 
 @section('content')
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <div class="container-fluid">
 
     <h3 class="mb-1 pt-2 font-weight-bold">Sale History</h3>
@@ -48,32 +46,28 @@
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h6 class="m-0 font-weight-bold">Daily Sale History Table</h6>
+            <div class="dropdown">
+                <button class="btn btn-dark dropdown-toggle" type="button" data-toggle="dropdown">
+                    Export Reports
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="dropdown-header fw-bold">PDF</li>
+                    <li><a class="dropdown-item" href="{{ route('sales.exportPDF', ['filter' => 'daily']) }}">PDF Daily</a></li>
+                    <li><a class="dropdown-item" href="{{ route('sales.exportPDF', ['filter' => 'monthly']) }}">PDF Monthly</a></li>
+                    <li><a class="dropdown-item" href="{{ route('sales.exportPDF', ['filter' => 'yearly']) }}">PDF Yearly</a></li>
 
-            <div class="d-flex gap-2">
-                <form action="{{ route('sales.exportPDF') }}" method="GET">
-                    <select name="filter" class="form-select form-select-sm d-inline w-auto">
-                        <option value="daily">Daily</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="yearly">Yearly</option>
-                    </select>
-                    <button class="btn btn-danger btn-sm">📄 PDF</button>
-                </form>
-
-                <form action="{{ route('sales.exportExcel') }}" method="GET">
-                    <select name="filter" class="form-select form-select-sm d-inline w-auto">
-                        <option value="daily">Daily</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="yearly">Yearly</option>
-                    </select>
-                    <button class="btn btn-success btn-sm">📊 Excel</button>
-                </form>
+                    <li><hr class="dropdown-divider"></li>
+                    <li class="dropdown-header fw-bold">Excel</li>
+                    <li><a class="dropdown-item" href="{{ route('sales.exportExcel', ['filter' => 'daily']) }}">Excel Daily</a></li>
+                    <li><a class="dropdown-item" href="{{ route('sales.exportExcel', ['filter' => 'monthly']) }}">Excel Monthly</a></li>
+                    <li><a class="dropdown-item" href="{{ route('sales.exportExcel', ['filter' => 'yearly']) }}">Excel Yearly</a></li>
+                </ul>
             </div>
         </div>
-
         <div class="card-body" id="salesData">
             {{-- TABLE --}}
             <div class="table-responsive">
-                <table id="DailySaleHistoryTable" class="table table-bordered table-striped">
+                <table id="SaleHistoryTable" class="table table-bordered table-striped">
                     <thead class="table-light">
                         <tr>
                             <th>Sale ID</th>
@@ -98,8 +92,8 @@
                                 <td>₱ {{ number_format($s->total_cost, 2) }}</td>
                                 <td>₱ {{ number_format($s->profit, 2) }}</td>
                                 <td>
-                                    <button class="btn btn-sm btn-dark" data-bs-toggle="modal"
-                                        data-bs-target="#view{{ $s->id }}">View</button>
+                                    <button class="btn btn-sm btn-dark" data-toggle="modal"
+                                        data-target="#view{{ $s->id }}">View</button>
                                 </td>
                             </tr>
                         @empty
@@ -117,7 +111,7 @@
 
                             <div class="modal-header bg-dark text-white">
                                 <h5 class="modal-title">Sale Details — {{ $s->sale_code }}</h5>
-                                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                <button class="btn-close btn-close-white" data-dismiss="modal"></button>
                             </div>
 
                             <div class="modal-body">
@@ -163,12 +157,14 @@
 
 
 @section('js')
+
 <script>
     $(function () {
-        $('#DailySaleHistoryTable').DataTable({
+        $('#SaleHistoryTable').DataTable({
             responsive: true,
             autoWidth: true,
             pageLength: 10,
+            ordering: true,
             language: {
                 search: "Search:",
                 lengthMenu: "Show _MENU_ entries",

@@ -28,11 +28,12 @@ class ProfileController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'contact' => 'nullable|string|max:30',
+            'contact' => 'nullable|digits:11',
             'email' => ['required','email', Rule::unique('users')->ignore($user->id)],
             'hire_date' => 'nullable|date',
             'avatar' => 'nullable|image|max:2048'
         ]);
+
 
         // handle avatar
         if ($request->hasFile('avatar')) {
@@ -51,7 +52,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return redirect()->route('profile.index')->with('success', 'Profile updated.');
+        return redirect()->route('profile.index')->with('success', 'Profile updated successfully!.');
     }
 
 

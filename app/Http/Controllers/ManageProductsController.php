@@ -44,85 +44,92 @@ class ManageProductsController extends Controller
     // inside ManageProductsController
 
     public function store(Request $request)
-{
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'price' => 'required|numeric|min:0',
-        'cost' => 'required|numeric|min:0',
-        'inventory_item_id.*' => 'nullable|integer|exists:inventory_items,id',
-        'quantity_used.*' => 'nullable|numeric|min:0',
-    ]);
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'cost' => 'required|numeric|min:0',
+            'status' => ['required', Rule::in(['Available', 'Unavailable', 'Discontinued'])],
 
-    DB::beginTransaction();
-    try {
+            // Require at least 1 ingredient
+            'inventory_item_id'   => 'required|array|min:1',
+            'inventory_item_id.*' => 'required|integer|exists:inventory_items,id',
 
-        // 1) Create the new product
-        $product = Product::create([
-            'name' => $request->name,
-            'price' => $request->price,
-            'cost' => $request->cost,
-            'status' => 'Available',
+            'quantity_used'       => 'required|array|min:1',
+            'quantity_used.*'     => 'required|numeric|min:0.001',
+        ], [
+            'inventory_item_id.required' => 'Please add at least one ingredient.',
+            'inventory_item_id.min'      => 'Please add at least one ingredient.',
+            'quantity_used.required'     => 'Quantity is required.',
+            'quantity_used.min'          => 'Quantity is required.',
         ]);
 
-        // 2) Loop through ingredient requirements
-        $inventoryIds = $request->inventory_item_id ?? [];
-        $quantities   = $request->quantity_used ?? [];
 
-        $historyRequirements = []; // for history log only
+        DB::beginTransaction();
+        try {
 
-        for ($i = 0; $i < count($inventoryIds); $i++) {
-
-            $invId = $inventoryIds[$i];
-            $qty   = $quantities[$i];
-
-            if (!$invId || !$qty) continue;
-
-            $inventory = InventoryItem::find($invId);
-
-            if (!$inventory) continue;
-
-            // 2A: Create ProductRequirement record
-            ProductRequirement::create([
-                'product_id' => $product->id,
-                'inventory_item_id' => $invId,
-                'quantity_used' => $qty,
-                'requirement_code' => 'PREQ-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT)
+            // 1) Create the new product
+            $product = Product::create([
+                'name' => $request->name,
+                'price' => $request->price,
+                'cost' => $request->cost,
+                'status' => 'Available',
             ]);
 
-            // 2B: Deduct stock
-            $inventory->total_stock -= $qty;
-            if ($inventory->total_stock < 0) {
-                $inventory->total_stock = 0;
+            // Loop through ingredient requirements
+            $inventoryIds = $request->inventory_item_id ?? [];
+            $quantities   = $request->quantity_used ?? [];
+
+            $historyRequirements = []; // for history log only
+
+            for ($i = 0; $i < count($inventoryIds); $i++) {
+
+                $invId = $inventoryIds[$i];
+                $qty   = $quantities[$i];
+
+                if (!$invId || !$qty) continue;
+
+                $inventory = InventoryItem::find($invId);
+
+                if (!$inventory) continue;
+
+                // Create ProductRequirement record
+                ProductRequirement::create([
+                    'product_id' => $product->id,
+                    'inventory_item_id' => $invId,
+                    'quantity_used' => $qty,
+                    'requirement_code' => 'PREQ-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT)
+                ]);
+
+                // DO NOT deduct stock here. Inventory should change only on sale.
+
+                // Prepare history log requirement entry
+                $historyRequirements[] = [
+                    'item' => $inventory->item_category,
+                    'qty_used' => $qty,
+                    'unit' => $inventory->quantity_unit
+                ];
             }
-            $inventory->updateStatus();  // updates Available / Low Stock / Out of Stock
-            $inventory->save();
 
-            // 2C: Prepare history log requirement entry
-            $historyRequirements[] = [
-                'item' => $inventory->item_category,
-                'qty_used' => $qty,
-                'unit' => $inventory->quantity_unit
-            ];
+            // Save Product History Log
+            ProductHistoryLog::create([
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'action_type' => 'Add',
+                'reason' => 'New product added',
+                'user_id' => Auth::id(),
+                'requirements' => $historyRequirements
+            ]);
+
+            DB::commit();
+            return redirect()->route('products.index')->with('success', 'Product added successfully!');
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', $e->getMessage());
         }
-
-        // 3) Save Product History Log
-        ProductHistoryLog::create([
-            'product_id' => $product->id,
-            'product_name' => $product->name,
-            'action_type' => 'Add',
-            'reason' => 'New product added',
-            'user_id' => Auth::id(),
-            'requirements' => $historyRequirements
-        ]);
-
-        DB::commit();
-        return redirect()->route('products.index')->with('success', 'Product added successfully!');
-
-    } catch (\Throwable $e) {
-        DB::rollBack();
-        return redirect()->back()->with('error', $e->getMessage());
     }
-}
+
 
 public function showHistory()
     {
@@ -250,27 +257,89 @@ public function showHistory()
 
 
     // Update Requirement
+
     public function updateRequirement(Request $request, $id)
     {
-        $req = ProductRequirement::findOrFail($id);
+        $product = Product::findOrFail($id);
 
+        // validation
         $validated = $request->validate([
-            'inventory_item_id' => 'required|exists:inventory_items,id',
-            'quantity_used' => 'required|numeric|min:1',
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'cost' => 'required|numeric|min:0',
+            'status' => ['required', Rule::in(['Available','Unavailable','Discontinued'])],
+            'change_description' => 'required|string|max:1000',
+            'inventory_item_id.*' => 'nullable|integer|exists:inventory_items,id',
+            'quantity_used.*' => 'nullable|numeric|min:0.001',
         ]);
 
-        $req->update($validated);
+        DB::beginTransaction();
+        try {
 
-        if (method_exists($req->product, 'refreshAvailability')) {
-            $req->product->refreshAvailability();
+            $product->update([
+                'name' => $validated['name'],
+                'price' => $validated['price'],
+                'cost' => $validated['cost'],
+                'status' => $validated['status'],
+            ]);
+
+            $inventoryIds = $request->input('inventory_item_id', []);
+            $quantities   = $request->input('quantity_used', []);
+
+            if (empty($inventoryIds) || empty($quantities)) {
+                throw new \Exception("Ingredients cannot be empty.");
+            }
+
+            // Delete old requirements
+            $product->requirements()->delete();
+
+            // Re-create requirements
+            for ($i = 0; $i < count($inventoryIds); $i++) {
+                $invId = $inventoryIds[$i];
+                $qty = $quantities[$i] ?? null;
+                if (!$invId || !$qty) continue;
+
+                ProductRequirement::create([
+                    'product_id' => $product->id,
+                    'inventory_item_id' => $invId,
+                    'quantity_used' => $qty,
+                    'requirement_code' => 'PREQ-' . str_pad(rand(1,9999), 4, '0', STR_PAD_LEFT),
+                ]);
+            }
+
+            // Auto refresh availability
+            if (method_exists($product, 'refreshAvailability')) {
+                $product->refreshAvailability();
+            }
+
+            /* ✅ SAVE HISTORY LOG HERE */
+            ProductHistoryLog::create([
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'action_type' => 'Update',
+                'reason' => $request->change_description,  // <-- Important
+                'user_id' => Auth::id(),
+                'requirements' => array_map(function ($invId, $qty) {
+                    $inv = \App\Models\InventoryItem::find($invId);
+                    return [
+                        'item' => $inv?->item_category ?? 'N/A',
+                        'qty_used' => $qty,
+                        'unit' => $inv?->quantity_unit ?? '',
+                    ];
+                }, $request->inventory_item_id, $request->quantity_used)
+            ]);
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Product updated successfully!');
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', $e->getMessage());
         }
-
-        if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'requirement' => $req]);
-        }
-
-        return redirect()->back()->with('success', 'Requirement updated successfully!');
     }
+
+
 
     // Delete Requirement
 

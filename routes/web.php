@@ -44,7 +44,6 @@ Route::controller(MenuController::class)->middleware('auth')->group(function () 
     route::put('/menu/{id}', 'updateMenu')->name('menu.update');
     Route::delete('/menu/{id}', 'destroy')->name('menu.destroy');
 
-
     // Menu Header part
     Route::get('/menu-header', 'menuHeaderIndex')->name('menu-header');
     Route::post('/menu-header', 'menuHeaderCreate')->name('menu-header.create');
@@ -59,7 +58,6 @@ Route::controller(UserController::class)->middleware('auth')->group(function () 
     Route::post('/user', 'userCreate')->name('menu.user-create');
 });
 
-
 // Route::controller(RoleController::class)->middleware('auth')->group(function () {
 
 //     Route::get('/role', 'roleIndex')->name('menu.role');
@@ -67,21 +65,6 @@ Route::controller(UserController::class)->middleware('auth')->group(function () 
 //     Route::put('/role/{id}', 'updateRole')->name('menu.role-update');
 //     Route::delete('/role/{id}', 'destroy')->name('menu.role.destroy');
 // });
-
-
-// Route::controller(ItemController::class)->middleware('auth')->group(function () {
-//     Route::get('/items', 'index')->name('item.index');
-//     Route::post('/items', 'createItem')->name('item.create');
-// });
-
-
-// Route::controller(ItemCategoryController::class)->middleware('auth')->group(function () {
-//     Route::get('/item_category', 'index')->name('item_category.index');
-//     Route::post('/item_category', 'create_category')->name('item_category.create');
-//     Route::put('/item_category/{id}', 'update_category')->name('item_category.update');
-//     Route::delete('/item_category/{id}', 'destroy')->name('item_category.destroy');
-// });
-
 
 Route::controller(StockController::class)->middleware('auth')->group(function(){
     Route::get('/stock', 'index')->name('stock.index');
@@ -104,15 +87,7 @@ Route::controller(StockController::class)->middleware('auth')->group(function(){
 //     Route::delete('/products/{id}', 'destroy')->name('products.destroy');
 // });
 
-// Route::controller(ProductRequirementController::class)->middleware('auth')->group(function () {
-//     Route::post('/product-requirements', 'store')->name('product_requirements.store');
 
-// });
-
-// Route::controller(SaleController::class)->middleware('auth')->group(function () {
-//     Route::get('/sales', 'index')->name('sales.index');
-//     Route::post('/sales', 'store')->name('sales.store');
-// });
 
 // Route::controller(InventoryController::class)->middleware('auth')->group(function () {
 //     Route::get('/inventory', 'index')->name('inventory.index');
@@ -169,24 +144,10 @@ Route::controller(SaleHistoryController::class)->middleware('auth')->group(funct
         Route::get('/sale-history/export/excel', 'exportExcel')->name('sales.exportExcel');
 });
 
-// Route::post('/confirm-password', function (Request $request) {
-//     $request->validate([
-//         'password' => 'required|string',
-//         'password_confirmation' => 'required|string|same:password',
-//     ]);
-
-//     if (Hash::check($request->password, Auth::user()->password)) {
-//         return response()->json(['success' => true]);
-//     }
-
-//     return response()->json(['success' => false]);
-// })->middleware('auth')->name('password.confirm');
-
 // Route::controller(SaleController::class)->middleware('auth')->group(function () {
 //     Route::get('/sales/export/pdf', 'exportPDF')->name('sales.exportPDF');
 //     Route::get('/sales/export/excel', 'exportExcel')->name('sales.exportExcel');
 // });
-
 
 
 Route::get('/product-history', [ProductHistoryController::class, 'index'])->name('product.history');

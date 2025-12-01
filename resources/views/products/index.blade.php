@@ -1,7 +1,7 @@
 @extends('adminlte::page')
 
 @section('content')
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> --}}
 
 <div class="container-fluid">
   <h3 class="mb-1 pt-2 font-weight-bold">Manage Products</h3>
@@ -56,7 +56,7 @@
   <div class="card mb-4">
     <div class="card-header bg-white d-flex align-items-center">
         <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Product List Table</h6>
-        <button class="btn btn-dark btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addProductModal">
+        <button class="btn btn-dark btn-sm px-3" data-toggle="modal" data-target="#addProductModal">
             + Add Product
         </button>
     </div>
@@ -90,13 +90,14 @@
               </td>
               <td>₱ {{ number_format($product->profit,2) }}</td>
               <td>
-                <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editProductModal{{ $product->id }}">EDIT</button>
+
+                <button class="btn btn-sm btn-outline-secondary me-1" data-toggle="modal" data-target="#viewProductModal{{ $product->id }}">VIEW</button>
                 {{-- <form action="{{ route('products.destroy', $product->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete product?')">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger">DELETE</button>
                 </form> --}}
-                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteProductModal{{ $product->id }}" >DELETE</button>
+                <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteProductModal{{ $product->id }}" >DELETE</button>
               </td>
             </tr>
 
@@ -109,7 +110,7 @@
                   @method('DELETE')
                   <div class="modal-header bg-dark text-white">
                       <h5 class="modal-title">Delete Product</h5>
-                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                      <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                   </div>
                   <div class="modal-body">
                     <label for="form-label">
@@ -126,7 +127,7 @@
                       </div>
                   </div>
                    <div class="modal-footer">
-                      <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+                      <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
                       <button class="btn btn-danger" type="submit">Proceed</button>
                    </div>
                  </form>
@@ -135,166 +136,172 @@
             </div>
             {{-- DELETE MODAL END --}}
 
-            {{-- Edit Product Modal (per-product) --}}
-            <div class="modal fade" id="editProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                  <form action="{{ route('products.update', $product->id) }}" method="POST" class="edit-product-form">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-header bg-dark text-white">
-                      <h5 class="modal-title">Edit Product</h5>
-                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                      <div class="mb-2">
-                        <label class="form-label">Name</label>
-                        <input name="name" class="form-control" value="{{ $product->name }}" required>
-                      </div>
-                      <div class="mb-2 row">
-                        <div class="col">
-                          <label class="form-label">Price</label>
-                          <input type="number" step="0.01" name="price" class="form-control" value="{{ $product->price }}" required>
-                        </div>
-                        <div class="col">
-                          <label class="form-label">Cost</label>
-                          <input type="number" step="0.01" name="cost" class="form-control" value="{{ $product->cost }}" required>
-                        </div>
-                      </div>
-
-                      {{-- status choices on edit: Available | Discontinued --}}
-                      <div class="mb-2">
-                        <label class="form-label">Status</label>
-                        <select name="status" class="form-select" required>
-                          <option value="Available" {{ $product->status=='Available' ? 'selected' : '' }}>Available</option>
-                          <option value="Discontinued" {{ $product->status=='Discontinued' ? 'selected' : '' }}>Discontinued</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="modal-footer">
-                      <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                      <button class="btn btn-dark" type="submit">Save Changes</button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-
             @endforeach
+
           </tbody>
         </table>
+
+        {{-- Put AFTER your product table (outside the table) --}}
+@foreach($products as $product)
+  <!-- VIEW (readonly) modal -->
+  <div class="modal fade" id="viewProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius:12px;">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title">Product Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="text-muted mb-3">view or edit this product</p>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Product Name</label>
+              <input type="text" class="form-control" value="{{ $product->name }}" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Selling Price</label>
+              <input type="text" class="form-control" value="{{ number_format($product->price,2) }}" readonly>
+            </div>
+          </div>
+
+          <div class="p-3 mt-2" style="border:2px solid #2b5aa3; border-radius:6px;">
+            <h6 class="fw-bold">Ingredient Requirements</h6>
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr><th>Ingredient</th><th>Quantity Required</th></tr>
+              </thead>
+              <tbody>
+                @forelse($product->requirements as $req)
+                  <tr>
+                    <td>{{ $req->inventoryItem->item_category ?? 'Unknown' }}</td>
+                    <td>{{ $req->quantity_used }} {{ $req->inventoryItem->quantity_unit ?? '' }}</td>
+                  </tr>
+                @empty
+                  <tr><td colspan="2" class="text-center text-muted">No ingredient requirements</td></tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label">Status</label>
+            <input type="text" class="form-control w-auto" value="{{ $product->status }}" readonly>
+          </div>
+        </div>
+
+        <div class="modal-footer d-flex">
+          <button class="btn btn-dark  border" data-dismiss="modal">Close</button>
+          <button class="btn btn-primary" data-dismiss="modal" data-toggle="modal" data-target="#editProductModal{{ $product->id }}">Edit Product</button>
+        </div>
       </div>
     </div>
   </div>
 
-  {{-- Product Requirements
-  <div class="card mb-4">
-    <div class="card-header bg-white d-flex align-items-center">
-      <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Product Requirement Table</h6>
-        <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#addRequirementModal">
-            + Add Requirement
-        </button>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-striped table-bordered">
-          <thead class="table-light">
-            <tr>
-              <th>Requirement ID</th>
-              <th>Product</th>
-              <th>Quantity Used</th>
-              <th>Inventory Item Used</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($requirements as $req)
-              <tr>
-                <td>{{ $req->requirement_code }}</td>
-                <td>{{ $req->product->name }}</td>
-                <td>{{ $req->quantity_used }}</td>
-                <td>{{ $req->inventoryItem->item_category ?? '-' }}</td>
-                <td>
-                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editReqModal{{ $req->id }}">EDIT</button>
-                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRequirementModal{{ $req->id }}">DELETE</button>
-                </td>
-              </tr>
+    <!-- EDIT modal (per-product) -->
+    <div class="modal fade" id="editProductModal{{ $product->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content" style="border-radius:12px;">
+                <form class="edit-product-form" id="editProductForm{{ $product->id }}" method="POST" action="{{ route('products.req.update', $product->id) }}">
+                @csrf
+                @method('PUT')
 
-              START DELETE MODAL
-              <div class="modal fade" id="deleteRequirementModal{{ $req->id }}" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <form action="{{ route('products.req.delete', $req->id) }}" method="POST" class="d-inline"           >
-                            @csrf
-                            @method('DELETE')
-                            <div class="modal-header bg-dark text-white">
-                                <h5 class="modal-title">Delete Product</h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                                <label for="form-label">
-                                    Please Input the password to proceed in <span class="text-danger ">DELETION</span>
-                                </label>
-                                <div class="mb-2">
-                                    <label class="form-label">Password</label>
-                                    <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
-                                    @error('password')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Edit Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ $product->name }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Selling Price</label>
+                        <input type="number" step="0.01" name="price" class="form-control" value="{{ $product->price }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Cost</label>
+                        <input type="number" step="0.01" name="cost" class="form-control" value="{{ $product->cost }}" required>
+                    </div>
+                    </div>
+
+                    <div class="p-3 mt-2" style="border:2px solid #2b5aa3; border-radius:6px;">
+                    <h6 class="fw-bold">Ingredient Requirements</h6>
+
+                    <table class="table table-sm">
+                        <thead><tr><th style="width:65%;">Ingredient</th><th style="width:20%;">Quantity</th><th style="width:15%;"></th></tr></thead>
+                        <tbody id="requirementRows-{{ $product->id }}">
+                        {{-- Render existing requirements as rows for edit --}}
+                        @foreach($product->requirements as $req)
+                            <tr>
+                            <td>
+                                <input type="hidden" name="inventory_item_id[]" value="{{ $req->inventory_item_id }}">
+                                <div class="d-flex align-items-center">
+                                <div>{{ $req->inventoryItem->item_category ?? 'Unknown' }}</div>
+                                <div class="text-muted ms-2 small">({{ $req->inventoryItem->quantity_unit ?? '' }})</div>
                                 </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                                <button class="btn btn-danger" type="submit">Proceed</button>
-                            </div>
-                        </form>
+                            </td>
+                            <td>
+                                <input type="number" step="0.001" name="quantity_used[]" class="form-control form-control-sm" value="{{ $req->quantity_used }}" required>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-danger remove-row">Remove</button>
+                            </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+
+                    <!-- add-row controls -->
+                    <div class="d-flex gap-2 mt-2">
+                        <select class="form-control form-control-sm w-50 req-select-inventory mr-3 ml-3" data-target="{{ $product->id }}">
+                        @foreach($inventoryItems as $it)
+                            <option value="{{ $it->id }}" data-label="{{ $it->item_category }}" data-unit="{{ $it->quantity_unit }}">
+                            {{ $it->item_category }} ({{ $it->quantity_unit }}) — stock: {{ $it->total_stock }}
+                            </option>
+                        @endforeach
+                        </select>
+
+                        <input type="number" step="0.001" class="form-control form-control-sm w-25 req-qty mr-3" placeholder="Quantity" data-target="{{ $product->id }}">
+
+                        <button type="button" class="btn btn-outline-dark btn-sm btn-add-ingredient" data-target="{{ $product->id }}">+ Add Ingredient</button>
+                    </div>
+                    </div>
+
+                    <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label ">Change Description <small class="text-danger">*</small></label>
+                        <textarea name="change_description" class="form-control" rows="3" required placeholder="e.g. Increase Selling Price"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-control form-control h-30 w-100 req-select-inventory ml-10" required>
+                            <option value="Available" {{ $product->status=='Available' ? 'selected' : '' }}>Available</option>
+                            {{-- <option value="Unavailable" {{ $product->status=='Unavailable' ? 'selected' : '' }}>Unavailable</option> --}}
+                            <option value="Discontinued" {{ $product->status=='Discontinued' ? 'selected' : '' }}>Discontinued</option>
+                        </select>
+                    </div>
                     </div>
                 </div>
-            </div>
 
-              Edit Requirement Modal
-              <div class="modal fade" id="editReqModal{{ $req->id }}" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                  <div class="modal-content">
-                    <form action="{{ route('products.req.update', $req->id) }}" method="POST">
-                      @csrf
-                      @method('PUT')
-                      <div class="modal-header bg-dark text-white">
-                        <h5 class="modal-title">Edit Requirement</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                      </div>
-                      <div class="modal-body">
-                        <div class="mb-2">
-                          <label class="form-label">Inventory Item</label>
-                          <select name="inventory_item_id" class="form-select" required>
-                            @foreach($inventoryItems as $it)
-                              <option value="{{ $it->id }}" {{ $req->inventory_item_id == $it->id ? 'selected' : '' }}>{{ $it->item_category }}</option>
-                            @endforeach
-                          </select>
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label">Quantity Used</label>
-                          <input name="quantity_used" type="number" step="0.001" class="form-control" value="{{ $req->quantity_used }}" required>
-                        </div>
-                      </div>
-                      <div class="modal-footer">
-                        <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-                        <button class="btn btn-dark" type="submit">Save</button>
-                      </div>
-                    </form>
-                  </div>
+                <div class="modal-footer d-flex">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+
+                    <!-- Save triggers password modal flow -->
+                    <button type="button" class="btn btn-success btn-save-changes" data-product="{{ $product->id }}">Save Changes</button>
                 </div>
-              </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endforeach
 
-            @endforeach
-          </tbody>
-        </table>
       </div>
     </div>
-  </div> --}}
-</div>
+  </div>
 
 <!-- Add Product Modal (updated) -->
 <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
@@ -305,69 +312,67 @@
 
         <div class="modal-header bg-dark text-white">
           <h5 class="modal-title">Add New Product</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
         </div>
 
         <div class="modal-body">
-
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Product Name</label>
-              <input type="text" name="name" class="form-control" placeholder="Enter Product Name" required>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Enter Product Name" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Price</label>
+                    <input type="number" name="price" step="0.01" class="form-control" placeholder="Enter Price" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Cost</label>
+                    <input type="number" name="cost" step="0.01" class="form-control" placeholder="Enter Cost" required>
+                </div>
             </div>
 
-            <div class="col-md-3">
-              <label class="form-label">Price</label>
-              <input type="number" name="price" step="0.01" class="form-control" placeholder="Enter Price" required>
+            <input type="hidden" name="status" value="Available">
+            <hr>
+            <h6 class="fw-bold mb-2 font-weight-bold">Ingredient Requirements</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered" id="requirementsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:65%;">Ingredient</th>
+                            <th style="width:20%;">Quantity</th>
+                            <th style="width:15%;"></th>
+                        </tr>
+                        {{-- @empty
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">No ingredient requirements</td>
+                        </tr> --}}
+                    </thead>
+                    <tbody id="requirementRows">
+                    </tbody>
+                </table>
             </div>
+            <!-- Proper row input section -->
+            <div class="d-flex gap-2 mt-2">
+                <!-- Ingredient -->
+                <select id="reqSelectInventory" class="form-control form-control-sm w-50">
+                    @foreach($inventoryItems as $it)
+                        <option value="{{ $it->id }}"
+                            data-label="{{ $it->item_category }}"
+                            data-unit="{{ $it->quantity_unit }}">
+                            {{ $it->item_category }} ({{ $it->quantity_unit }}) — stock: {{ $it->total_stock }}
+                        </option>
 
-            <div class="col-md-3">
-              <label class="form-label">Cost</label>
-              <input type="number" name="cost" step="0.01" class="form-control" placeholder="Enter Cost" required>
+                    @endforeach
+                </select>
+                <input id="reqQty" type="number" step="0.001" class="form-control form-control-sm w-25 ml-2" placeholder="Qty">
+                <button id="addRequirementRow" type="button" class="btn btn-outline-dark btn-sm ml-2">
+                    + Add Ingredient
+                </button>
             </div>
-          </div>
-
-          <input type="hidden" name="status" value="Available">
-
-          <hr>
-
-          <h6 class="fw-bold mb-2 font-weight-bold">Ingredient Requirements</h6>
-
-          <div class="table-responsive">
-            <table class="table table-sm table-bordered" id="requirementsTable">
-              <thead class="table-light">
-                <tr>
-                  <th style="width:65%;">Ingredient</th>
-                  <th style="width:20%;">Quantity</th>
-                  <th style="width:15%;"></th>
-                </tr>
-              </thead>
-              <tbody id="requirementRows">
-                <!-- dynamic rows inserted here -->
-              </tbody>
-            </table>
-          </div>
-
-          <div class="d-flex gap-2">
-            <select id="reqSelectInventory" class="form-select form-select-sm w-50">
-              <option value="">Select ingredient...</option>
-              @foreach($inventoryItems as $it)
-                <option value="{{ $it->id }}" data-label="{{ $it->item_category }}" data-unit="{{ $it->quantity_unit }}">
-                  {{ $it->item_category }} ({{ $it->quantity_unit }}) — stock: {{ $it->total_stock }}
-                </option>
-              @endforeach
-            </select>
-
-            <input id="reqQty" type="number" step="0.001" class="form-control form-control-sm w-25" placeholder="Qty">
-
-            <button id="addRequirementRow" type="button" class="btn btn-outline-dark btn-sm">+ Add Ingredient</button>
-          </div>
-
         </div>
-
         <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-          <button class="btn btn-dark" type="submit">Save Product</button>
+            <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
+            <button class="btn btn-success" type="submit">Save Product</button>
         </div>
 
       </form>
@@ -375,73 +380,25 @@
   </div>
 </div>
 
-
-{{-- Add Requirement  Modal
-<div class="modal fade" id="addRequirementModal" tabindex="-1" aria-labelledby="addRequirementLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <form id="addRequirementForm" action="{{ route('products.req.add') }}" method="POST">
-        @csrf
-        <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title" id="addRequirementLabel">Add Product Requirement</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label">Product</label>
-            <select name="product_id" class="form-select" required>
-              @foreach($products as $p)
-                <option value="{{ $p->id }}">{{ $p->name }}</option>
-              @endforeach
-            </select>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">Inventory Item</label>
-            <select name="inventory_item_id" class="form-select" required>
-              @foreach($inventoryItems as $it)
-                <option value="{{ $it->id }}">{{ $it->item_category }} ({{ $it->quantity_unit }})</option>
-              @endforeach
-            </select>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">Quantity Used</label>
-            <input type="number" step="0.001" name="quantity_used" placeholder="Quantity Used" class="form-control" required>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
-          <button class="btn btn-dark" type="submit">Save Requirement</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div> --}}
-
-
-
 @push('js')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
 
     /* =========================================================
-       DYNAMIC INGREDIENT REQUIREMENTS (FINAL MERGED VERSION)
-       ---------------------------------------------------------
-       Uses:
-       #addRequirementRow     → ADD BUTTON
-       #reqSelectInventory    → SELECT INGREDIENT
-       #reqQty                → QUANTITY INPUT
-       #requirementRows       → TABLE BODY
+       SECTION 1 — ADD PRODUCT MODAL (existing functionality)
+       Handles:
+       #addRequirementRow
+       #reqSelectInventory
+       #reqQty
+       #requirementRows
     ========================================================= */
-
     const addBtn = document.getElementById('addRequirementRow');
     const selectInventory = document.getElementById('reqSelectInventory');
     const qtyInput = document.getElementById('reqQty');
     const rowsTbody = document.getElementById('requirementRows');
 
-    // Function to create a table row
     function createRow(invId, label, unit, qty) {
         const tr = document.createElement('tr');
-
         tr.innerHTML = `
             <td>
                 <input type="hidden" name="inventory_item_id[]" value="${invId}">
@@ -453,8 +410,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             <td>
                 <input type="number" step="0.001" name="quantity_used[]"
-                    class="form-control form-control-sm"
-                    value="${qty}" required>
+                       class="form-control form-control-sm"
+                       value="${qty}" required>
             </td>
 
             <td class="text-center">
@@ -464,44 +421,107 @@ document.addEventListener('DOMContentLoaded', function() {
             </td>
         `;
 
-        // Add delete button event
         tr.querySelector('.remove-row').addEventListener('click', () => tr.remove());
-
         return tr;
     }
 
-    // ADD ROW event
     if (addBtn) {
         addBtn.addEventListener('click', () => {
-
             const selected = selectInventory.options[selectInventory.selectedIndex];
             const invId = selectInventory.value;
             const label = selected ? selected.dataset.label : '';
             const unit = selected ? selected.dataset.unit : '';
             const qty = qtyInput.value || '';
 
-            // Validate inventory item
-            if (!invId) {
-                alert('Please select an ingredient.');
-                return;
-            }
+            if (!invId) return alert('Please select an ingredient.');
+            if (!qty || parseFloat(qty) <= 0) return alert('Please enter a valid quantity.');
 
-            // Validate quantity
-            if (!qty || parseFloat(qty) <= 0) {
-                alert('Please enter a valid quantity.');
-                return;
-            }
-
-            // Create row
             const row = createRow(invId, label, unit, qty);
             rowsTbody.appendChild(row);
 
-            // Reset UI
             selectInventory.selectedIndex = 0;
             qtyInput.value = '';
         });
     }
 
+    /* =========================================================
+       SECTION 2 — EDIT PRODUCT MODAL (per-product dynamic rows)
+       .btn-add-ingredient
+       .req-select-inventory
+       .req-qty
+       #requirementRows-{id}
+    ========================================================= */
+
+    document.querySelectorAll('.btn-add-ingredient').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pid = btn.dataset.target;
+            const select = document.querySelector('.req-select-inventory[data-target="'+pid+'"]');
+            const qtyField = document.querySelector('.req-qty[data-target="'+pid+'"]');
+            const tbody = document.getElementById('requirementRows-' + pid);
+
+            const invId = select.value;
+            const label = select.options[select.selectedIndex]?.dataset.label || '';
+            const unit  = select.options[select.selectedIndex]?.dataset.unit  || '';
+            const qty   = qtyField.value;
+
+            if (!invId) return alert("Please select an ingredient.");
+            if (!qty || parseFloat(qty) <= 0) return alert("Please enter a valid quantity.");
+
+            // 🔥 UPDATED DUPLICATE CHECKER — INSERT HERE
+            const exists = [...tbody.querySelectorAll('input[name="inventory_item_id[]"]')]
+                .some(i => Number(i.value) === Number(invId));
+            if (exists) return alert("Ingredient already added.");
+
+            // Continue normal append
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <input type="hidden" name="inventory_item_id[]" value="${invId}">
+                    <div class="d-flex align-items-center">
+                        <div>${label}</div>
+                        <div class="text-muted ms-2 small">(${unit})</div>
+                    </div>
+                </td>
+                <td>
+                    <input type="number" step="0.001" name="quantity_used[]"
+                        class="form-control form-control-sm" value="${qty}" required>
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-danger remove-row">Remove</button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+
+            select.selectedIndex = 0;
+            qtyField.value = '';
+        });
+    });
+
+
+    // Allow removal of pre-rendered rows
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-row')) {
+            e.target.closest('tr').remove();
+        }
+    });
+
+
+    /* =========================================================
+       SECTION 3 — SAVE CHANGES → PASSWORD CONFIRMATION
+    ========================================================= */
+
+    document.querySelectorAll('.btn-save-changes').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pid = btn.dataset.product;
+            const form = document.getElementById('editProductForm' + pid);
+            form.requestSubmit();  // best practice
+        });
+    });
+
+    /* =========================================================
+       SECTION 4 — DATATABLES
+    ========================================================= */
     $(function () {
         $('#ProductListTable').DataTable({
             responsive: true,
@@ -517,6 +537,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+
 
 
 @endsection

@@ -131,7 +131,7 @@ class MenuController extends Controller
         $menuHeader = menuHeaderModel::findOrFail($id);
         $menuHeader->delete();
 
-        return redirect()->route('menu.role');
+        return redirect()->route('menu-header');
     }
 
 }

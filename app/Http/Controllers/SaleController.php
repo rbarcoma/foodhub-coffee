@@ -143,6 +143,35 @@ class SaleController extends Controller
 
         DB::beginTransaction();
         try {
+            $insufficients = [];
+
+            foreach ($cart as $c) {
+                $prod = Product::with('requirements.inventoryItem')->find($c['product_id']);
+                if (!$prod) {
+                    $insufficients[] = "Product not found (ID {$c['product_id']})";
+                    continue;
+                }
+
+                foreach ($prod->requirements as $req) {
+                    $inv = $req->inventoryItem;
+                    if (!$inv) {
+                        $insufficients[] = "{$prod->name}: missing ingredient (inventory id {$req->inventory_item_id})";
+                        continue;
+                    }
+
+                    $needed = $req->quantity_used * $c['quantity'];
+                    if ($inv->total_stock < $needed) {
+                        $insufficients[] = "{$prod->name} needs {$needed} {$inv->quantity_unit} of {$inv->item_category} (available: {$inv->total_stock})";
+                    }
+                }
+            }
+
+            if (!empty($insufficients)) {
+                DB::rollBack();
+                $msg = "Cannot complete sale. Insufficient stock for: " . implode(' ; ', $insufficients);
+                return redirect()->route('sales.create')->with('error', $msg);
+            }
+
             $totalProducts = collect($cart)->sum('quantity');
             $totalAmount = collect($cart)->sum('subtotal');
             $totalCost = collect($cart)->sum(function($it){
@@ -160,7 +189,6 @@ class SaleController extends Controller
                 'sale_time' => Carbon::now('Asia/Manila')->format('H:i:s'),
             ]);
 
-            // create sale_items and update inventory per product requirements
             foreach ($cart as $c) {
                 $prod = Product::with('requirements.inventoryItem')->find($c['product_id']);
 
@@ -173,23 +201,25 @@ class SaleController extends Controller
                     'subtotal' => $c['subtotal'],
                 ]);
 
-                //  Reduce inventory only once per requirement
                 foreach ($prod->requirements as $req) {
                     $inv = $req->inventoryItem;
-                    if ($inv) {
-                        $deduct = $req->quantity_used * $c['quantity'];
-                        $inv->total_stock = max(0, $inv->total_stock - $deduct);
-                        $inv->save();
+                    if (!$inv) continue;
 
-                        // Update ALL related products that use this inventory item
-                        $affectedProducts = \App\Models\Product::whereHas('requirements', function ($q) use ($inv) {
-                            $q->where('inventory_item_id', $inv->id);
-                        })->get();
+                    $deduct = $req->quantity_used * $c['quantity'];
+                    $inv->total_stock = max(0, $inv->total_stock - $deduct);
+                    $inv->save();
 
-                        foreach ($affectedProducts as $affected) {
-                            if (method_exists($affected, 'refreshAvailability')) {
-                                $affected->refreshAvailability();
-                            }
+                    if (method_exists($inv, 'updateStatus')) {
+                        $inv->updateStatus();
+                    }
+
+                    $affectedProducts = \App\Models\Product::whereHas('requirements', function ($q) use ($inv) {
+                        $q->where('inventory_item_id', $inv->id);
+                    })->get();
+
+                    foreach ($affectedProducts as $affected) {
+                        if (method_exists($affected, 'refreshAvailability')) {
+                            $affected->refreshAvailability();
                         }
                     }
                 }
@@ -204,6 +234,7 @@ class SaleController extends Controller
             return redirect()->route('sales.create')->with('error','Failed to complete sale: '.$e->getMessage());
         }
     }
+
 
     // simple history view
     public function history()

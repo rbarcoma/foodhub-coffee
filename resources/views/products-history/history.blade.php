@@ -89,7 +89,7 @@
 
             <div class="modal-header bg-dark text-white">
                 <h5 class="modal-title" id="detailsTitle">Product Details</h5>
-                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
@@ -119,7 +119,7 @@
             </div>
 
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-secondary" data-dismiss="modal">Close</button>
             </div>
 
         </div>

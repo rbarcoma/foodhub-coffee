@@ -14,33 +14,41 @@ use App\Exports\SalesExport;
 class SaleHistoryController extends Controller
 {
     public function index(Request $request)
-    {
-        $totalSales = Sale::count();
-        $totalGross = Sale::sum('total_amount');
+{
+    // SUMMARY CARDS
+    $totalSales = Sale::count();
+    $totalGross = Sale::sum('total_amount');
 
-        $topSelling = SaleItem::select('product_id', DB::raw('SUM(quantity) as total_sold'))
-            ->with('product')
-            ->groupBy('product_id')
-            ->orderByDesc('total_sold')
-            ->limit(3)
-            ->get();
+    $topSelling = SaleItem::select('product_id', DB::raw('SUM(quantity) as total_sold'))
+        ->with('product')
+        ->groupBy('product_id')
+        ->orderByDesc('total_sold')
+        ->limit(3)
+        ->get();
 
-        $query = Sale::orderBy('id', 'DESC');
+    // MAIN QUERY - NEWEST FIRST
+    $query = Sale::with('user')->orderBy('id', 'DESC'); 
+    // pwede rin: ->latest();
 
-        if ($request->search) {
-            $query->where('sale_code', 'like', "%{$request->search}%");
-        }
-
-        $perPage = $request->per_page ?? 10;
-        $sales = $query->paginate($perPage);
-
-        return view('process-automation.sale_history.salehistory', compact(
-            'totalSales',
-            'totalGross',
-            'topSelling',
-            'sales'
-        ));
+    // SEARCH
+    if ($request->filled('search')) {
+        $query->where('sale_code', 'like', "%{$request->search}%");
     }
+
+    // GET ALL SALES (NO PAGINATION)
+    $sales = $query->get();
+
+    // RETURN VIEW
+    return view('process-automation.sale_history.salehistory', compact(
+        'totalSales',
+        'totalGross',
+        'topSelling',
+        'sales'
+    ));
+}
+
+
+
 
     // Export as PDF
     public function exportPDF(Request $request)

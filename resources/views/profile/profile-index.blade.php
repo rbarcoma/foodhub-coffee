@@ -8,6 +8,24 @@
 @stop
 
 @section('content')
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true" class="text-light">&times;</span>
+        </button>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true" class="text-light">&times;</span>
+        </button>
+    </div>
+@endif
 <div class="row">
     <div class="col-md-8">
         <div class="card p-3">
@@ -22,7 +40,7 @@
                     @endif
 
                     <div class="mt-2">
-                        <button class="btn btn-sm btn-outline-dark" data-toggle="modal" data-target="#editProfileModal">Edit Profile</button>
+                        <button class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editProfileModal">Edit Profile</button>
                     </div>
                 </div>
 
@@ -98,16 +116,16 @@
                 <tbody>
                     @forelse($loginHistories as $h)
                         <tr class="text-center">
-                            <td>{{ $h->login_at ? $h->login_at->format('Y-m-d H:i:s') : '-' }}</td>
-                            <td>{{ $h->logout_at ? $h->logout_at->format('Y-m-d H:i:s') : '-' }}</td>
+                            <td>{{ $h->login_at ? $h->login_at->format('Y-m-d g:i A') : '-' }}</td>
+                            <td>{{ $h->logout_at ? $h->logout_at->format('Y-m-d g:i A') : '-' }}</td>
                             <td>
                                 @if($h->duration_seconds) {{ gmdate('H:i:s', $h->duration_seconds) }} @else - @endif
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="text-center text-muted">No login history yet.</td>
-                        </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No login history yet.</td>
+                            </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -136,7 +154,7 @@
 
                 <div class="mb-3">
                     <label class="form-label">Contact</label>
-                    <input type="text" name="contact" value="{{ old('contact', $user->contact) }}" class="form-control">
+                    <input type="text" name="contact" value="{{ old('contact', $user->contact) }}" class="form-control" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                 </div>
 
                 <div class="mb-3">
@@ -160,7 +178,7 @@
 
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-dark">Save Changes</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
             </div>
         </form>
     </div>
@@ -172,7 +190,7 @@
         <form action="{{ route('profile.password') }}" method="POST" class="modal-content">
             @csrf
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title">Change Password</h5>
+                <h5 class="modal-title ">Change Password</h5>
                 <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
 
@@ -195,7 +213,7 @@
 
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-dark">Change Password</button>
+                <button type="submit" class="btn btn-primary">Change Password</button>
             </div>
         </form>
     </div>
