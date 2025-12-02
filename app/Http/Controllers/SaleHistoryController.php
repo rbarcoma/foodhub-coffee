@@ -14,40 +14,49 @@ use App\Exports\SalesExport;
 class SaleHistoryController extends Controller
 {
     public function index(Request $request)
-{
-    // SUMMARY CARDS
-    $totalSales = Sale::count();
-    $totalGross = Sale::sum('total_amount');
+    {
+        // SUMMARY CARDS
+        $totalSales = Sale::count();
+        $totalGross = Sale::sum('total_amount');
 
-    $topSelling = SaleItem::select('product_id', DB::raw('SUM(quantity) as total_sold'))
-        ->with('product')
-        ->groupBy('product_id')
-        ->orderByDesc('total_sold')
-        ->limit(3)
-        ->get();
+        $topSelling = SaleItem::select('product_id', DB::raw('SUM(quantity) as total_sold'))
+            ->with('product')
+            ->groupBy('product_id')
+            ->orderByDesc('total_sold')
+            ->limit(3)
+            ->get();
 
-    // MAIN QUERY - NEWEST FIRST
-    $query = Sale::with('user')->orderBy('id', 'DESC'); 
-    // pwede rin: ->latest();
+        // MAIN QUERY - NEWEST FIRST
+        $query = Sale::with('user')->orderBy('id', 'DESC');
+        // pwede rin: ->latest();
 
-    // SEARCH
-    if ($request->filled('search')) {
-        $query->where('sale_code', 'like', "%{$request->search}%");
+        // SEARCH
+        if ($request->filled('search')) {
+            $query->where('sale_code', 'like', "%{$request->search}%");
+        }
+
+        // GET ALL SALES (NO PAGINATION)
+        $sales = $query->get();
+
+        // RETURN VIEW
+        return view('process-automation.sale_history.salehistory', compact(
+            'totalSales',
+            'totalGross',
+            'topSelling',
+            'sales'
+        ));
+
     }
 
-    // GET ALL SALES (NO PAGINATION)
-    $sales = $query->get();
+    public function exportSaleDetailsPDF($id)
+    {
+        $sale = Sale::with(['items.product', 'user'])->findOrFail($id);
 
-    // RETURN VIEW
-    return view('process-automation.sale_history.salehistory', compact(
-        'totalSales',
-        'totalGross',
-        'topSelling',
-        'sales'
-    ));
-}
+        $pdf = PDF::loadView('process-automation.sale_history.sale_details_pdf', compact('sale'))
+            ->setPaper('a4', 'portrait');
 
-
+        return $pdf->download("sale_details_{$sale->sale_code}.pdf");
+    }
 
 
     // Export as PDF

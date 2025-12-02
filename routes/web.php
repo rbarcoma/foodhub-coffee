@@ -37,7 +37,6 @@ Auth::routes();
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 
-
 Route::controller(MenuController::class)->middleware('auth')->group(function () {
     Route::get('/menu', 'index')->name('menu');
     route::post('/menu', 'createMenu')->name('createMenu');
@@ -142,7 +141,11 @@ Route::controller(SaleHistoryController::class)->middleware('auth')->group(funct
         Route::get('/sale-history', 'index')->name('sale.history');
         Route::get('/sale-history/export/pdf', 'exportPDF')->name('sales.exportPDF');
         Route::get('/sale-history/export/excel', 'exportExcel')->name('sales.exportExcel');
+        Route::get('/sale-history/{id}/details/export/pdf', 'exportSaleDetailsPDF')->name('sale.details.exportPDF');
+
 });
+
+
 
 // Route::controller(SaleController::class)->middleware('auth')->group(function () {
 //     Route::get('/sales/export/pdf', 'exportPDF')->name('sales.exportPDF');
@@ -170,5 +173,6 @@ Route::controller(ProfileController::class)->middleware('auth')->group(function 
 });
 
 
-
-
+Route::controller(SaleHistoryController::class)->middleware('auth')->group(function () {
+    Route::get('//sale-history/{id}/receipt', 'index')->name('sale.receipt.pdf');
+});

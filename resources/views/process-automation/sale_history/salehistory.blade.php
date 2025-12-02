@@ -92,7 +92,7 @@
                                 <td>₱ {{ number_format($s->total_cost, 2) }}</td>
                                 <td>₱ {{ number_format($s->profit, 2) }}</td>
                                 <td>
-                                    <button class="btn btn-sm btn-dark" data-toggle="modal"
+                                    <button class="btn btn-sm btn-outline-secondary me-1" data-toggle="modal"
                                         data-target="#view{{ $s->id }}">View</button>
                                 </td>
                             </tr>
@@ -144,10 +144,12 @@
                                         @endforeach
                                     </tbody>
                                 </table>
+                                    <a href="{{ route('sale.details.exportPDF', $s->id) }}"
+   class="btn btn-danger">
+   Export PDF
+</a>
 
-                                <h6>Total Profit: ₱ {{ number_format($s->profit,2) }}</h6>
                             </div>
-
                         </div>
                     </div>
                 </div>

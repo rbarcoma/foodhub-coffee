@@ -18,7 +18,8 @@
           <form action="{{ route('sales.add') }}" method="POST" class="row g-2 mb-3">
           @csrf
             <div class="col-md-7">
-                <select name="product_id" class="form-control form-select form-control-sm text-md w-50 h-100" required>
+                <select name="product_id" class="form-control product-select" required>
+
                     @foreach($products as $p)
                     <option value="{{ $p->id }}" data-price="{{ $p->price }}" data-cost="{{ $p->cost }}">
                         {{ $p->name }} — ₱{{ number_format($p->price,2) }}
@@ -103,6 +104,20 @@
 </div> {{-- END CONTAINER --}}
 
 @push('scripts')
+{{--
+<script src="https://code.jquery.com/jquery-3.6.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
+
+<script>
+    $(document).ready(function () {
+        $('select[name="product_id"]').select2({
+            placeholder: "Search product...",
+            width: '100%'
+        });
+    });
+</script>
+
+
 <script> document.addEventListener('DOMContentLoaded', function(){
         // 🔍 Filter sales table
     const search = document.getElementById('saleSearch');
@@ -123,6 +138,24 @@
 </script>
 @endpush
 
+
+
+@push('css')
+{{-- <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> --}}
+<style>
+    /* Upgraded look ng Select2 */
+    .select2-container--default .select2-selection--single {
+        height: 38px;
+        padding: 5px 8px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+    }
+    .select2-container--default .select2-selection__arrow {
+        height: 36px;
+        right: 8px;
+    }
+</style>
+@endpush
 
 
 @endsection

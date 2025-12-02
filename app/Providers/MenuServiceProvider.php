@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Providers;
-
 use App\Models\MenuHeaderModel;
 use App\Models\MenuModel;
 use Illuminate\Support\Facades\Config;
