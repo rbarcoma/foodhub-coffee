@@ -104,7 +104,12 @@
 {{-- Login history area --}}
 <div class="card mt-4">
     <div class="card-body">
-        <h6 class="text-center mb-3">Login History</h6>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="m-0 font-weight-bold">Login History</h6>
+        <button class="btn btn-dark btn-sm" data-toggle="modal" data-target="#attendanceSummaryModal">
+            View Summary
+        </button>
+    </div>
 
         <div class="table-responsive">
             <table class="table table-bordered">
@@ -220,6 +225,60 @@
         </form>
     </div>
 </div>
+
+<!-- ATTENDANCE SUMMARY MODAL -->
+<div class="modal fade" id="attendanceSummaryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header border-0 bg-dark">
+                <h4 class="modal-title fw-bold font-white">Attendance Summary</h4>
+                <button type="button" class="btn-close" data-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Your presence counts! Please don't forget to check in.</p>
+
+                <h6 class="mt-3 font-weight-bold ">Weekly Attendance</h6>
+                <div class="d-flex justify-content-between">
+                    <span>Hours worked:</span>
+                    <strong>{{ number_format($weeklyHours, 2) }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Days attended:</span>
+                    <strong>{{ $weeklyDays }}</strong>
+                </div>
+
+                <h6 class="mt-3 font-weight-bold ">Monthly Attendance</h6>
+                <div class="d-flex justify-content-between">
+                    <span>Hours worked:</span>
+                    <strong>{{ number_format($monthlyHours, 2) }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Days attended:</span>
+                    <strong>{{ $monthlyDays }}</strong>
+                </div>
+
+                <h6 class="mt-3 font-weight-bold ">Yearly Attendance</h6>
+                <div class="d-flex justify-content-between">
+                    <span>Hours worked:</span>
+                    <strong>{{ number_format($yearlyHours, 2) }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Days attended:</span>
+                    <strong>{{ $yearlyDays }}</strong>
+                </div>
+
+            </div>
+
+            <div class="modal-footer border-0">
+                <button class="btn btn-dark w-100" data-dismiss="modal">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 
 @endsection
 

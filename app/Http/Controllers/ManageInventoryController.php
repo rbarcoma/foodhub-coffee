@@ -136,7 +136,7 @@ class ManageInventoryController extends Controller
             'title' => $validated['title'],
             'quantity' => $validated['quantity'],
             'unit_cost' => $validated['unit_cost'],
-            'supplier' => $validated['supplier'] ?? null,
+            'supplier' => $validated['supplier'] ?? '',
             'obtained_date' => $validated['obtained_date'] ?? null,
             'expiry_date' => $validated['expiry_date'] ?? null,
         ]);

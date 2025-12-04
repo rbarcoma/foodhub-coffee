@@ -32,11 +32,56 @@ class ProfileController extends Controller
                 ->format('%H:%I:%S');
         }
 
+        // ------- ATTENDANCE SUMMARY CALCULATIONS ------- //
+
+        $allLogs = LoginHistory::where('user_id', $user->id)->get();
+
+        // Convert duration_seconds into hours per entry
+        $weeklyHours = 0;
+        $weeklyDays = 0;
+
+        $monthlyHours = 0;
+        $monthlyDays = 0;
+
+        $yearlyHours = 0;
+        $yearlyDays = 0;
+
+        foreach ($allLogs as $log) {
+            $duration = $log->duration_seconds ?? 0;
+            $hours = $duration / 3600; // convert seconds to hours
+
+            if ($log->login_at) {
+                // Weekly summary
+                if ($log->login_at->isCurrentWeek()) {
+                    $weeklyHours += $hours;
+                    $weeklyDays++;
+                }
+
+                // Monthly summary
+                if ($log->login_at->isCurrentMonth()) {
+                    $monthlyHours += $hours;
+                    $monthlyDays++;
+                }
+
+                // Yearly summary
+                if ($log->login_at->isCurrentYear()) {
+                    $yearlyHours += $hours;
+                    $yearlyDays++;
+                }
+            }
+        }
+
         return view('profile.profile-index', compact(
             'user',
             'loginHistories',
             'activeSession',
-            'activeDuration'
+            'activeDuration',
+            'weeklyHours',
+            'weeklyDays',
+            'monthlyHours',
+            'monthlyDays',
+            'yearlyHours',
+            'yearlyDays'
         ));
     }
 

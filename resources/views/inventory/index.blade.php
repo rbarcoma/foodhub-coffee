@@ -548,8 +548,9 @@
                     <div class="form-floating">
                         <div class="mb-3">
                             <label class="form-label">Supplier</label>
-                            <select name="supplier" class="form-control" required>
+                            <select name="supplier" class="form-control">
                                 @foreach ($suppliers as $supplier)
+                                    <option value="">Select Supplier</option>
                                     <option value="{{ $supplier->company_name }}">
                                         {{ $supplier->company_name }}
                                     </option>
