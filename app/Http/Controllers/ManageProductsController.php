@@ -27,7 +27,8 @@ class ManageProductsController extends Controller
         $avgProfitMargin = round($products->avg(fn($p) => $p->profit_margin) ?? 0, 2);
 
         // Inventory items for requirement modal
-        $inventoryItems = InventoryItem::where('total_stock', '>', 0)->get();
+        $inventoryItems = InventoryItem::all();
+
 
         return view('products.index', compact(
             'products',

@@ -79,7 +79,9 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <strong class="text-success">Active</strong>
-                        <div class="small text-muted">Since: {{ now()->format('h:i:s A') }}</div>
+                        <div class="small text-muted">
+                            Duration: <span id="sessionDuration">{{ $activeDuration ?? '00:00:00' }}</span>
+                        </div>
                     </div>
                     <div>
                         <i class="fas fa-check-circle text-success fa-2x"></i>
@@ -240,4 +242,25 @@ function previewAvatar(e){
     img.src = URL.createObjectURL(file);
 }
 </script>
+<script>
+    @if($activeSession)
+        const loginAt = new Date("{{ $activeSession->login_at }}");
+
+        function updateDuration() {
+            const now = new Date();
+            let diffMs = now - loginAt;
+
+            let hours = String(Math.floor(diffMs / 1000 / 3600)).padStart(2, '0');
+            let minutes = String(Math.floor((diffMs / 1000 % 3600) / 60)).padStart(2, '0');
+            let seconds = String(Math.floor(diffMs / 1000 % 60)).padStart(2, '0');
+
+            document.getElementById('sessionDuration').textContent =
+                `${hours}:${minutes}:${seconds}`;
+        }
+
+        setInterval(updateDuration, 1000);
+    @endif
+</script>
+
+
 @stop

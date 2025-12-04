@@ -244,32 +244,38 @@
 
 <div class="card shadow-sm mb-4 border-0">
     <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
             <h6 class="fw-bold m-0 font-weight-bold">Stock Availability</h6>
             <i class="bi bi-graph-up-arrow fs-5 text-success"></i>
         </div>
 
         @if($mostUsed->isEmpty())
-            <p class="text-muted mb-0">No usage data yet...</p>
+            <p class="text-muted text-center m-0">No usage data yet...</p>
+
         @else
-        <div class="table-responsive" style="white-space: nowrap;">
-            <div class="d-flex flex-row ">
-            @foreach ($mostUsed->chunk(5) as $chunk)
-                <div class="ml-7 pl-3">
-                    @foreach ($chunk as $index => $m)
-                        <div class="small mb-2">
-                            <span class="fw-semibold">{{ $loop->parent->index * 5 + $loop->iteration }}.</span>
-                            <span>{{ $m->item->item_category ?? 'Unknown' }}</span>
-                            <span class="text-muted">— {{ $m->total_quantity }} used</span>
-                        </div>
-                    @endforeach
+        <div class="row text-center">
+
+            @foreach ($mostUsed->chunk(2) as $chunk)
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 rounded shadow-sm bg-light border " style="min-height: 90px;">
+                        @foreach ($chunk as $index => $m)
+                            <div class="mb-2" class="fs-3">
+                                <strong >{{ $loop->parent->index * 2 + $loop->iteration }}.</strong>
+                                <span class="text-capitalize">{{ $m->item_category }}</span>
+                                <span class="text-muted"> — {{ number_format($m->total_used) }} used</span>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             @endforeach
-            </div>
+
         </div>
         @endif
+
     </div>
 </div>
+
 
 {{-- Inventory Batch Items Table --}}
 
@@ -481,10 +487,6 @@
                         <input type="text" name="quantity_unit" class="form-control" placeholder="Quantity of Product" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Total Stock</label>
-                        <input type="number" name="total_stock" class="form-control" placeholder="Total Stock" required>
-                    </div>
-                    <div class="mb-3">
                         <label class="form-label">Reorder Level</label>
                         <input type="number" name="reorder_level" class="form-control" min="1" value="5" required>
                     </div>
@@ -557,11 +559,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Obtained Date</label>
-                        <input type="date" name="obtained_date" class="form-control">
+                        <input type="date" name="obtained_date" class="form-control" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Expiry Date</label>
-                        <input type="date" name="expiry_date" class="form-control">
+                        <input type="date" name="expiry_date" class="form-control" required>
                     </div>
                 </div>
                 <div class="modal-footer">

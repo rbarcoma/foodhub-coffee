@@ -7,19 +7,37 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use App\Models\LoginHistory;
 use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
 
 class ProfileController extends Controller
 {
+
     public function index(Request $request)
     {
         $user = $request->user();
 
-        // Latest login histories (paginate or get all)
         $loginHistories = LoginHistory::where('user_id', $user->id)
             ->orderByDesc('login_at')
             ->paginate(15);
 
-        return view('profile.profile-index', compact('user', 'loginHistories'));
+        $activeSession = LoginHistory::where('user_id', $user->id)
+            ->whereNull('logout_at')
+            ->orderByDesc('login_at')
+            ->first();
+
+        $activeDuration = null;
+        if ($activeSession) {
+            $activeDuration = Carbon::parse($activeSession->login_at)
+                ->diff(Carbon::now())
+                ->format('%H:%I:%S');
+        }
+
+        return view('profile.profile-index', compact(
+            'user',
+            'loginHistories',
+            'activeSession',
+            'activeDuration'
+        ));
     }
 
     public function updateProfile(Request $request)

@@ -10,6 +10,7 @@ use App\Models\InventoryLog;
 use App\Models\ProductRequirement;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class ManageInventoryController extends Controller
 {
@@ -61,16 +62,18 @@ class ManageInventoryController extends Controller
             ? $items->where('status', 'Out of Stock')->count()
             : 0;
 
-       $mostUsed = InventoryBatch::query()
-            ->when(InventoryBatch::exists(), function ($query) {
-                return $query->with('item')
-                    ->whereNotNull('inventory_item_id')
-                    ->selectRaw('inventory_item_id, SUM(quantity) as total_quantity')
-                    ->groupBy('inventory_item_id')
-                    ->orderByDesc('total_quantity')
-                    ->take(10);
-            })
-            ->get() ?? collect();
+       $mostUsed = DB::table('inventory_items as inv')
+            ->leftJoin('product_requirements as req', 'req.inventory_item_id', '=', 'inv.id')
+            ->leftJoin('sale_items as si', 'si.product_id', '=', 'req.product_id')
+            ->select(
+                'inv.id',
+                'inv.item_category',
+                DB::raw('COALESCE(SUM(si.quantity * req.quantity_used), 0) as total_used')
+            )
+            ->groupBy('inv.id', 'inv.item_category')
+            ->orderByDesc('total_used')
+            ->get();
+
 
         $uniqueSuppliers = $batches->pluck('supplier')->filter()->unique();
 
@@ -98,11 +101,18 @@ class ManageInventoryController extends Controller
             'item_category' => 'required|string|max:255',
             'type' => 'required|string|max:255',
             'quantity_unit' => 'required|string|max:100',
-            'total_stock' => 'required|integer|min:0',
             'reorder_level' => 'required|integer|min:1',
         ]);
 
-        $item = InventoryItem::create($validated);
+        $item = InventoryItem::create([
+            'item_category' => $validated['item_category'],
+            'type' => $validated['type'],
+            'quantity_unit' => $validated['quantity_unit'],
+            'reorder_level' => $validated['reorder_level'],
+            'total_stock' => 0, 
+            'status' => 'Out of Stock',
+        ]);
+
         $item->updateStatus();
 
         return redirect()->back()->with('success', ' Item added successfully!');
