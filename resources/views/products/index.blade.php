@@ -24,33 +24,50 @@
     </div>
 @endif
 
-  {{-- Summary cards --}}
   <div class="row mb-4 g-3">
+
     <div class="col-md-3">
-      <div class="card p-3">
-        <h6 class="text-success">Total Products</h6>
-        <h4 class="m-0 text-success">{{ $totalProducts }}</h4>
-      </div>
+        <div class="kpi-card kpi-1">
+            <div>
+                <div class="small-muted">Total Products</div>
+                <div style="font-size:1.4rem;font-weight:700">{{ $totalProducts }}</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-box"></i></div>
+        </div>
     </div>
+
     <div class="col-md-3">
-      <div class="card p-3">
-        <h6 class="text-success">Avg Profit Margin</h6>
-        <h4 class="m-0 text-success">{{ number_format($avgProfitMargin,2) }}%</h4>
-      </div>
+        <div class="kpi-card kpi-2">
+            <div>
+                <div class="small-muted">Avg Profit Margin</div>
+                <div style="font-size:1.4rem;font-weight:700">{{ number_format($avgProfitMargin,2) }}%</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-percentage"></i></div>
+        </div>
     </div>
+
     <div class="col-md-3">
-      <div class="card p-3">
-        <h6 class="text-success">Available Products</small>
-        <h4 class="m-0 text-success">{{ $availableProducts }}</h4>
-      </div>
+        <div class="kpi-card kpi-3">
+            <div>
+                <div class="small-muted">Available Products</div>
+                <div style="font-size:1.4rem;font-weight:700">{{ $availableProducts }}</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+        </div>
     </div>
+
     <div class="col-md-3">
-      <div class="card p-3">
-        <h6 class="text-danger">Unavailable Products</h6>
-        <h4 class="m-0 text-danger">{{ $unavailableProducts }}</h4>
-      </div>
+        <div class="kpi-card kpi-4">
+            <div>
+                <div class="small-muted">Unavailable Products</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#d9534f">{{ $unavailableProducts }}</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-times-circle"></i></div>
+        </div>
     </div>
-  </div>
+
+</div>
+
 
   {{-- Product List --}}
   <div class="card mb-4">
@@ -538,6 +555,35 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endpush
 
+<style>
+.kpi-card {
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    min-height:86px;
+}
+
+.kpi-icon {
+    width:56px;
+    height:56px;
+    border-radius:8px;
+    border:1px solid #dcdcdc;
+    padding:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:white;
+    font-size:22px;
+}
+
+.kpi-1 { background:#eaf9ee; border:1px solid #008b21; }
+.kpi-3 { background:#eaf3ff; border:1px solid #00478f; }
+.kpi-2 { background:#faf0ff; border:1px solid #460083; }
+.kpi-4 { background:#fff2f2; border:1px solid #a10000; }
+</style>
 
 
 @endsection

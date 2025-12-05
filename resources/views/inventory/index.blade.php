@@ -24,43 +24,51 @@
     </div>
 @endif
 
+{{-- summary of cards --}}
 <div class="row g-3 mb-4">
+
     <div class="col-md-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-success">Total Inventory Value</h6>
-                <h4 class="fw-bold text-success">₱ {{ number_format($totalValue, 2) }}</h4>
-                <i class="bi bi-graph-up text-secondary"></i>
+        <div class="kpi-card kpi-3">
+            <div>
+                <div class="small-muted">Total Inventory Value</div>
+                <div style="font-size:1.4rem;font-weight:700">
+                    ₱{{ number_format($totalValue, 2) }}
+                </div>
             </div>
+            <div class="kpi-icon"><i class="fas fa-wallet"></i></div>
         </div>
     </div>
+
     <div class="col-md-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-success">Total Available Items</h6>
-                <h4 class="fw-bold text-success">{{ $availableItems }}</h4>
-                <i class="bi bi-box text-secondary"></i>
+        <div class="kpi-card kpi-1">
+            <div>
+                <div class="small-muted">Total Available Items</div>
+                <div style="font-size:1.4rem;font-weight:700">{{ $availableItems }}</div>
             </div>
+            <div class="kpi-icon"><i class="fas fa-box"></i></div>
         </div>
     </div>
+
     <div class="col-md-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-warning">Low Stock Items</h6>
-                <h4 class="fw-bold text-warning">{{ $lowStock }}</h4>
-                <i class="bi bi-exclamation-triangle text-secondary"></i>
+        <div class="kpi-card kpi-2">
+            <div>
+                <div class="small-muted">Low Stock Items</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#d39e00">{{ $lowStock }}</div>
             </div>
+            <div class="kpi-icon"><i class="fas fa-exclamation-circle"></i></div>
         </div>
     </div>
+
     <div class="col-md-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-danger">Out of Stock Items</h6>
-                <h4 class="fw-bold text-danger">{{ $outStock }}</h4>
-                <i class="bi bi-x-circle text-secondary"></i>
+        <div class="kpi-card kpi-4">
+            <div>
+                <div class="small-muted">Out of Stock Items</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#d9534f">{{ $outStock }}</div>
             </div>
+            <div class="kpi-icon"><i class="fas fa-times"></i></div>
         </div>
     </div>
+
 </div>
 
 {{-- Inventory Items Table --}}
@@ -492,7 +500,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-dark" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-success">Save Item</button>
                 </div>
             </form>
@@ -549,8 +557,8 @@
                         <div class="mb-3">
                             <label class="form-label">Supplier</label>
                             <select name="supplier" class="form-control">
+                                <option value="">Select Supplier</option>
                                 @foreach ($suppliers as $supplier)
-                                    <option value="">Select Supplier</option>
                                     <option value="{{ $supplier->company_name }}">
                                         {{ $supplier->company_name }}
                                     </option>
@@ -707,6 +715,37 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+
+<style>
+    .kpi-card {
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        min-height:86px;
+    }
+
+    .kpi-icon {
+        width:56px;
+        height:56px;
+        border-radius:8px;
+        border:1px solid #dcdcdc;
+        padding:6px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:white;
+        font-size:22px;
+    }
+
+    .kpi-1 { background:#eaf9ee; border:1px solid #005312; }
+    .kpi-2 { background:#fffeea; border:1px solid #696800; }
+    .kpi-3 { background:#eaf3ff; border:1px solid #00478f; }
+    .kpi-4 { background:#fff2f2; border:1px solid #770000; }
+</style>
+
 
 @endsection
 

@@ -9,38 +9,53 @@
     <p class="text-muted">View past sales, daily summary, and export reports.</p>
 
     {{-- ========== DAILY SALE SUMMARY ========== --}}
-    <div class="mt-4">
-        <h4 class="mb-3 font-weight-bold">Daily Sale Summary</h4>
+    <h4 class="mb-3 font-weight-bold">Daily Sale Summary</h4>
+    <div class="row mb-4 g-3">
 
-        <div class="row mb-4 g-3">
-            <div class="col-md-4">
-                <div class="card text-center p-3">
-                    <h6 class="text-success">Total # of Sales</h6>
-                    <h4 class="m-0 text-success">{{ $totalSales }}</h4>
+        <div class="col-md-4">
+            <div class="kpi-card kpi-1">
+                <div>
+                    <div class="small-muted">Total # of Sales</div>
+                    <div style="font-size:1.4rem;font-weight:700">{{ $totalSales }}</div>
+                </div>
+                <div class="kpi-icon">
+                    <i class="fas fa-shopping-cart"></i>
                 </div>
             </div>
+        </div>
 
-            <div class="col-md-4">
-                <div class="card text-center p-3">
-                    <h6 class="text-success">Top Selling Products</h6>
-                    <ul class="list-unstyled m-0">
+        <div class="col-md-4">
+            <div class="kpi-card kpi-2">
+                <div>
+                    <div class="small-muted">Top Selling Products</div>
+                    <ul class="m-0 p-0" style="list-style:none;font-size:0.9rem">
                         @forelse($topSelling as $p)
-                            <li>{{ $p->product->name }} — {{ $p->total_sold }} sold</li>
+                            <li class="font-weight-bold">{{ $p->product->name }} — {{ $p->total_sold }} sold</li>
                         @empty
                             <li class="text-muted">No data yet</li>
                         @endforelse
                     </ul>
                 </div>
+                <div class="kpi-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="card text-center p-3">
-                    <h6 class="text-success">Total Gross</h6>
-                    <h4 class="m-0 text-success">₱ {{ number_format($totalGross, 2) }}</h4>
+        </div>
+        <div class="col-md-4">
+            <div class="kpi-card kpi-3">
+                <div>
+                    <div class="small-muted">Total Gross</div>
+                    <div style="font-size:1.4rem;font-weight:700">
+                        ₱{{ number_format($totalGross, 2) }}
+                    </div>
+                </div>
+                <div class="kpi-icon">
+                    <i class="fas fa-coins"></i>
                 </div>
             </div>
         </div>
     </div>
+
 
     {{-- ========== DAILY SALE HISTORY TABLE ========== --}}
     <div class="card shadow-sm">
@@ -159,7 +174,6 @@
 
 
 @section('js')
-
 <script>
     $(function () {
         $('#SaleHistoryTable').DataTable({
@@ -175,5 +189,36 @@
     });
 </script>
 @endsection
+
+<style>
+    .kpi-card {
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        min-height:86px;
+    }
+
+    .kpi-icon {
+        width:56px;
+        height:56px;
+        border-radius:8px;
+        border:1px solid #dcdcdc;
+        padding:6px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:white;
+        font-size:22px;
+    }
+
+    .kpi-1 { background:#eaf9ee; border:1px solid #005312; }
+    .kpi-3 { background:#eaf3ff; border:1px solid #00478f; }
+    .kpi-2 { background:#faf0ff; border:1px solid #460083; }
+    .kpi-4 { background:#fff2f2; border:1px solid #ffd9d9; }
+</style>
+
 
 @endsection

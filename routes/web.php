@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProductHistoryController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 
@@ -33,146 +34,129 @@ Route::get('/', function () {
     return Redirect::to('/login');
 });
 
+
 Auth::routes();
 
-Route::get('/home', [HomeController::class, 'index'])->name('home');
+Route::middleware('auth')->group(function () {
 
-Route::controller(MenuController::class)->middleware('auth')->group(function () {
-    Route::get('/menu', 'index')->name('menu');
-    route::post('/menu', 'createMenu')->name('createMenu');
-    route::put('/menu/{id}', 'updateMenu')->name('menu.update');
-    Route::delete('/menu/{id}', 'destroy')->name('menu.destroy');
+    Route::get('/home', function () {
+        return redirect('/dashboard');
+    });
 
-    // Menu Header part
-    Route::get('/menu-header', 'menuHeaderIndex')->name('menu-header');
-    Route::post('/menu-header', 'menuHeaderCreate')->name('menu-header.create');
-    Route::put('/menu-header/{id}', 'menuHeaderUpdate')->name('menu-header.update');
-    Route::delete('/menu-header/{id}', 'destroyMenuHeader')->name('menu-header.destroy');
-});
+    Route::controller(MenuController::class)->middleware('auth')->group(function () {
+        Route::get('/menu', 'index')->name('menu');
+        route::post('/menu', 'createMenu')->name('createMenu');
+        route::put('/menu/{id}', 'updateMenu')->name('menu.update');
+        Route::delete('/menu/{id}', 'destroy')->name('menu.destroy');
 
+        // Menu Header part
+        Route::get('/menu-header', 'menuHeaderIndex')->name('menu-header');
+        Route::post('/menu-header', 'menuHeaderCreate')->name('menu-header.create');
+        Route::put('/menu-header/{id}', 'menuHeaderUpdate')->name('menu-header.update');
+        Route::delete('/menu-header/{id}', 'destroyMenuHeader')->name('menu-header.destroy');
+    });
 
-Route::controller(UserController::class)->middleware('auth')->group(function () {
+    Route::controller(UserController::class)->middleware('auth')->group(function () {
 
-    Route::get('/user', 'userIndex')->name('menu.user');
-    Route::post('/user', 'userCreate')->name('menu.user-create');
-});
+        Route::get('/user', 'userIndex')->name('menu.user');
+        Route::post('/user', 'userCreate')->name('menu.user-create');
+    });
 
-// Route::controller(RoleController::class)->middleware('auth')->group(function () {
+    Route::controller(StockController::class)->middleware('auth')->group(function(){
+        Route::get('/stock', 'index')->name('stock.index');
+        Route::post('/stock','StockIn')->name('stock.stockIn');
+    });
 
-//     Route::get('/role', 'roleIndex')->name('menu.role');
-//     Route::post('/role', 'roleCreation')->name('menu.role-creation');
-//     Route::put('/role/{id}', 'updateRole')->name('menu.role-update');
-//     Route::delete('/role/{id}', 'destroy')->name('menu.role.destroy');
-// });
+    // Route::controller(SaleController::class)->middleware('auth')->group(function () {
+    //     Route::get('/sales', 'index')->name('sales.index');
+    //     Route::post('/sales', 'store')->name('sales.store');
+    //     Route::post('/sales/add-item', 'addItem')->name('sales.addItem');
+    //     Route::get('/sales/{id}', 'show')->name('sales.show');
+    //     Route::delete('/sales/{id}', 'destroy')->name('sales.destroy');
+    // });
 
-Route::controller(StockController::class)->middleware('auth')->group(function(){
-    Route::get('/stock', 'index')->name('stock.index');
-    Route::post('/stock','StockIn')->name('stock.stockIn');
-});
+    // Route::controller(ProductController::class)->middleware('auth')->group(function () {
+    //     Route::get('/products', 'index')->name('products.index');
+    //     Route::post('/products', 'store')->name('products.store');
+    //     Route::put('/products/{id}', 'update')->name('products.update');
+    //     Route::delete('/products/{id}', 'destroy')->name('products.destroy');
+    // });
 
+    Route::controller(ManageInventoryController::class)->middleware('auth')->group(function () {
+        Route::get('/manage-inventory', 'index')->name('inventory.index');
+        Route::post('/manage-inventory/item/add', 'addItem')->name('inventory.addItem');
+        Route::put('/manage-inventory/item/update/{id}', 'updateItem')->name('inventory.updateItem');
+        Route::delete('/manage-inventory/item/delete/{id}', 'deleteItem')->name('inventory.deleteItem');
 
-// Route::controller(SaleController::class)->middleware('auth')->group(function () {
-//     Route::get('/sales', 'index')->name('sales.index');
-//     Route::post('/sales', 'store')->name('sales.store');
-//     Route::post('/sales/add-item', 'addItem')->name('sales.addItem');
-//     Route::get('/sales/{id}', 'show')->name('sales.show');
-//     Route::delete('/sales/{id}', 'destroy')->name('sales.destroy');
-// });
+        Route::post('/manage-inventory/item/verify-password/{id}', 'verifyPassword')->name('inventory.verifyPassword');
 
-// Route::controller(ProductController::class)->middleware('auth')->group(function () {
-//     Route::get('/products', 'index')->name('products.index');
-//     Route::post('/products', 'store')->name('products.store');
-//     Route::put('/products/{id}', 'update')->name('products.update');
-//     Route::delete('/products/{id}', 'destroy')->name('products.destroy');
-// });
+        Route::post('/manage-inventory/batch/add', 'addBatch')->name('inventory.addBatch');
+        Route::put('/manage-inventory/batch/update/{id}', 'updateBatch')->name('inventory.updateBatch');
+        Route::delete('/manage-inventory/batch/delete/{id}', 'deleteBatch')->name('inventory.deleteBatch');
 
+        Route::post('/manage-inventory/supplier/add', 'addSupplier')->name('inventory.addSupplier');
+        Route::put('/manage-inventory/supplier/update/{id}', 'updateSupplier')->name('inventory.updateSupplier');
+        Route::delete('/manage-inventory/supplier/delete/{id}', 'deleteSupplier')->name('inventory.deleteSupplier');
 
+        Route::get('/manage-inventory/logs', 'viewLogs')->name('inventory.logs');
+    });
 
-// Route::controller(InventoryController::class)->middleware('auth')->group(function () {
-//     Route::get('/inventory', 'index')->name('inventory.index');
-//     Route::get('/inventory/items', 'items')->name('inventory.items');
-//     Route::get('/inventory/batches', 'batches')->name('inventory.batches');
-//     Route::get('/inventory/suppliers', 'suppliers')->name('inventory.suppliers');
-//     Route::get('/inventory/logs', 'logs')->name('inventory.logs');
-// });
+    Route::controller(ManageProductsController::class)->middleware('auth')->group(function () {
+        Route::get('/manage-products', 'index')->name('products.index');
 
+        Route::post('/manage-products/product/add', 'store')->name('products.store');
+        Route::put('/manage-products/product/update/{id}', 'update')->name('products.update');
+        Route::delete('/manage-products/product/delete/{id}', 'destroy')->name('products.destroy');
 
-Route::controller(ManageInventoryController::class)->middleware('auth')->group(function () {
-    Route::get('/manage-inventory', 'index')->name('inventory.index');
-    Route::post('/manage-inventory/item/add', 'addItem')->name('inventory.addItem');
-    Route::put('/manage-inventory/item/update/{id}', 'updateItem')->name('inventory.updateItem');
-    Route::delete('/manage-inventory/item/delete/{id}', 'deleteItem')->name('inventory.deleteItem');
+        Route::post('/manage-products/requirement/add', 'addRequirement')->name('products.req.add');
+        Route::put('/manage-products/requirement/update/{id}', 'updateRequirement')->name('products.req.update');
+        Route::delete('/manage-products/requirement/delete/{id}', 'deleteRequirement')->name('products.req.delete');
+    });
 
-    Route::post('/manage-inventory/item/verify-password/{id}', 'verifyPassword')->name('inventory.verifyPassword');
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/sales/create', [SaleController::class, 'index'])->name('sales.create');
+        Route::post('/sales/add', [SaleController::class, 'addToSale'])->name('sales.add');
+        Route::post('/sales/remove/{index}', [SaleController::class, 'removeFromSale'])->name('sales.remove');
+        Route::post('/sales/reset', [SaleController::class, 'resetTransaction'])->name('sales.reset');
+        Route::post('/sales/complete', [SaleController::class, 'completeSale'])->name('sales.complete');
+        Route::get('/sales/history', [SaleController::class, 'history'])->name('sales.history'); // optional
+    });
 
-    Route::post('/manage-inventory/batch/add', 'addBatch')->name('inventory.addBatch');
-    Route::put('/manage-inventory/batch/update/{id}', 'updateBatch')->name('inventory.updateBatch');
-    Route::delete('/manage-inventory/batch/delete/{id}', 'deleteBatch')->name('inventory.deleteBatch');
+    Route::controller(SaleHistoryController::class)->middleware('auth')->group(function () {
+            Route::get('/sale-history', 'index')->name('sale.history');
+            Route::get('/sale-history/export/pdf', 'exportPDF')->name('sales.exportPDF');
+            Route::get('/sale-history/export/excel', 'exportExcel')->name('sales.exportExcel');
+            Route::get('/sale-history/{id}/details/export/pdf', 'exportSaleDetailsPDF')->name('sale.details.exportPDF');
 
-    Route::post('/manage-inventory/supplier/add', 'addSupplier')->name('inventory.addSupplier');
-    Route::put('/manage-inventory/supplier/update/{id}', 'updateSupplier')->name('inventory.updateSupplier');
-    Route::delete('/manage-inventory/supplier/delete/{id}', 'deleteSupplier')->name('inventory.deleteSupplier');
+    });
 
-    Route::get('/manage-inventory/logs', 'viewLogs')->name('inventory.logs');
-});
+    Route::get('/product-history', [ProductHistoryController::class, 'index'])->name('product.history');
 
-Route::controller(ManageProductsController::class)->middleware('auth')->group(function () {
-    Route::get('/manage-products', 'index')->name('products.index');
+    Route::get('/product-history', [ManageProductsController::class, 'showHistory'])->name('product.history');
+    Route::get('/product-history/{id}', [ManageProductsController::class, 'showHistoryDetails']);
 
-    Route::post('/manage-products/product/add', 'store')->name('products.store');
-    Route::put('/manage-products/product/update/{id}', 'update')->name('products.update');
-    Route::delete('/manage-products/product/delete/{id}', 'destroy')->name('products.destroy');
+    Route::controller(SupplierController::class)->middleware('auth')->group(function () {
+            Route::get('/suppliers', 'index')->name('suppliers.index');
+            Route::post('/suppliers/add', 'store')->name('suppliers.store');
+            Route::put('/suppliers/update/{id}', 'update')->name('suppliers.update');
+            Route::delete('/suppliers/delete/{id}', 'destroy')->name('suppliers.destroy');
+    });
 
-    Route::post('/manage-products/requirement/add', 'addRequirement')->name('products.req.add');
-    Route::put('/manage-products/requirement/update/{id}', 'updateRequirement')->name('products.req.update');
-    Route::delete('/manage-products/requirement/delete/{id}', 'deleteRequirement')->name('products.req.delete');
-});
+    Route::controller(ProfileController::class)->middleware('auth')->group(function () {
+            Route::get('/profile', 'index')->name('profile.index');
+            Route::post('/profile/update', 'updateProfile')->name('profile.update');
+            Route::post('/profile/password', 'updatePassword')->name('profile.password');
+            Route::get('/profile/login-history', 'loginHistory')->name('profile.loginHistory');
+    });
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/sales/create', [SaleController::class, 'index'])->name('sales.create');
-    Route::post('/sales/add', [SaleController::class, 'addToSale'])->name('sales.add');
-    Route::post('/sales/remove/{index}', [SaleController::class, 'removeFromSale'])->name('sales.remove');
-    Route::post('/sales/reset', [SaleController::class, 'resetTransaction'])->name('sales.reset');
-    Route::post('/sales/complete', [SaleController::class, 'completeSale'])->name('sales.complete');
-    Route::get('/sales/history', [SaleController::class, 'history'])->name('sales.history'); // optional
-});
+    Route::controller(SaleHistoryController::class)->middleware('auth')->group(function () {
+        Route::get('//sale-history/{id}/receipt', 'index')->name('sale.receipt.pdf');
+    });
 
-Route::controller(SaleHistoryController::class)->middleware('auth')->group(function () {
-        Route::get('/sale-history', 'index')->name('sale.history');
-        Route::get('/sale-history/export/pdf', 'exportPDF')->name('sales.exportPDF');
-        Route::get('/sale-history/export/excel', 'exportExcel')->name('sales.exportExcel');
-        Route::get('/sale-history/{id}/details/export/pdf', 'exportSaleDetailsPDF')->name('sale.details.exportPDF');
-
-});
-
-
-
-// Route::controller(SaleController::class)->middleware('auth')->group(function () {
-//     Route::get('/sales/export/pdf', 'exportPDF')->name('sales.exportPDF');
-//     Route::get('/sales/export/excel', 'exportExcel')->name('sales.exportExcel');
-// });
-
-
-Route::get('/product-history', [ProductHistoryController::class, 'index'])->name('product.history');
-
-Route::get('/product-history', [ManageProductsController::class, 'showHistory'])->name('product.history');
-Route::get('/product-history/{id}', [ManageProductsController::class, 'showHistoryDetails']);
-
-Route::controller(SupplierController::class)->middleware('auth')->group(function () {
-        Route::get('/suppliers', 'index')->name('suppliers.index');
-        Route::post('/suppliers/add', 'store')->name('suppliers.store');
-        Route::put('/suppliers/update/{id}', 'update')->name('suppliers.update');
-        Route::delete('/suppliers/delete/{id}', 'destroy')->name('suppliers.destroy');
-});
-
-Route::controller(ProfileController::class)->middleware('auth')->group(function () {
-        Route::get('/profile', 'index')->name('profile.index');
-        Route::post('/profile/update', 'updateProfile')->name('profile.update');
-        Route::post('/profile/password', 'updatePassword')->name('profile.password');
-        Route::get('/profile/login-history', 'loginHistory')->name('profile.loginHistory');
-});
+    Route::controller(DashboardController::class)->middleware('auth')->group(function () {
+        Route::get('/dashboard', 'index')->name('dashboard');
+    });
 
 
-Route::controller(SaleHistoryController::class)->middleware('auth')->group(function () {
-    Route::get('//sale-history/{id}/receipt', 'index')->name('sale.receipt.pdf');
+
 });

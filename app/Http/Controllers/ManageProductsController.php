@@ -20,7 +20,6 @@ class ManageProductsController extends Controller
         $products = Product::with(['requirements.inventoryItem'])->get();
         $requirements = ProductRequirement::with('product', 'inventoryItem')->get();
 
-        // Summary cards
         $totalProducts = $products->count();
         $availableProducts = $products->where('status', 'Available')->count();
         $unavailableProducts = $products->where('status', 'Unavailable')->count();
@@ -41,8 +40,7 @@ class ManageProductsController extends Controller
         ));
     }
 
-    // Store New Product ( for default status = Available)
-    // inside ManageProductsController
+    // Store New Product 
 
     public function store(Request $request)
     {
@@ -52,7 +50,6 @@ class ManageProductsController extends Controller
             'cost' => 'required|numeric|min:0',
             'status' => ['required', Rule::in(['Available', 'Unavailable', 'Discontinued'])],
 
-            // Require at least 1 ingredient
             'inventory_item_id'   => 'required|array|min:1',
             'inventory_item_id.*' => 'required|integer|exists:inventory_items,id',
 

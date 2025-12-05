@@ -10,37 +10,48 @@
     <p class="text-muted">See what changed in your product states</p>
 
     {{-- SUMMARY CARDS --}}
-    <div class="row mb-4">
+    <div class="row mb-4 g-3">
 
-        <div class="col-md-3">
-            <div class="card p-3 shadow-sm">
-                <h6 class="text-success">Total Product Changes this month</h6>
-                <h3 class="text-success">{{ $totalChangesThisMonth }}</h3>
+    <div class="col-md-3">
+        <div class="kpi-card kpi-1">
+            <div>
+                <div class="small-muted">Product Changes This Month</div>
+                <div style="font-size:1.4rem;font-weight:700">{{ $totalChangesThisMonth }}</div>
             </div>
+            <div class="kpi-icon"><i class="fas fa-history"></i></div>
         </div>
-
-        <div class="col-md-3">
-            <div class="card p-3 shadow-sm">
-                <h6 class="text-success">Last Change Employee</h6>
-                <h4 class="text-success">{{ $lastEmployee }}</h4>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card p-3 shadow-sm ">
-                <h6 class="text-success">Last Change Date</h6>
-                <h5 class="text-success">{{ $lastDate }}</h5>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card p-3 shadow-sm">
-                <h6 class="text-success">Most Frequently Updated Product</h6>
-                <h5 class="text-success">{{ $topProduct }}</h5>
-            </div>
-        </div>
-
     </div>
+
+    <div class="col-md-3">
+        <div class="kpi-card kpi-2">
+            <div>
+                <div class="small-muted">Last Change Employee</div>
+                <div style="font-size:1.3rem;font-weight:700">{{ $lastEmployee }}</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-user-edit"></i></div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="kpi-card kpi-3">
+            <div>
+                <div class="small-muted">Last Change Date</div>
+                <div style="font-size:1.2rem;font-weight:700">{{ $lastDate }}</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-calendar-day"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card kpi-4">
+            <div>
+                <div class="small-muted">Most Updated Product</div>
+                <div style="font-size:1.2rem;font-weight:700">{{ $topProduct }}</div>
+            </div>
+            <div class="kpi-icon"><i class="fas fa-star"></i></div>
+        </div>
+    </div>
+</div>
+
 
     {{-- TABLE --}}
     <div class="card shadow-sm">
@@ -205,5 +216,34 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endsection
 
+<style>
+    .kpi-card {
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        min-height:86px;
+    }
+
+    .kpi-icon {
+        width:56px;
+        height:56px;
+        border-radius:8px;
+        border:1px solid #dcdcdc;
+        padding:6px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:white;
+        font-size:22px;
+    }
+
+    .kpi-1 { background:#eaf9ee; border:1px solid #005312; }
+    .kpi-2 { background:#fffeea; border:1px solid #696800; }
+    .kpi-3 { background:#faf0ff; border:1px solid #39006b; }
+    .kpi-4 { background:#fff2f2; border:1px solid #770000; }
+</style>
 
 @endsection

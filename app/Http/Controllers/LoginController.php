@@ -22,5 +22,5 @@ class LoginController extends Controller
     }
 
     // OPTIONAL: where to redirect after login
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/dashboard';
 }
