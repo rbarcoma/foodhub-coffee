@@ -23,7 +23,7 @@
     .kpi-2 { background:#eaf3ff; border:1px solid #004080; }
     .kpi-3 { background:#faf0ff; border:1px solid #3b006e; }
     .kpi-4 { background:#fff2f2; border:1px solid #7e0000; }
-/* 
+/*
     .kpi-1 { background:#eaf9ee; border:1px solid #005312; }
     .kpi-2 { background:#fffeea; border:1px solid #696800; }
     .kpi-3 { background:#eaf3ff; border:1px solid #00478f; }
@@ -87,8 +87,8 @@
 <div class="container-fluid">
 
     {{-- KPI cards --}}
-    <div class="row g-3 mb-4">
-        <div class="col-md-3">
+    <div class="row g-3 mb-2">
+        <div class="col-md-3 mb-2">
             <div class="kpi-card kpi-1">
                 <div>
                     <div class="small-muted">Today's Sales</div>
@@ -100,7 +100,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-2">
             <div class="kpi-card kpi-2">
                 <div>
                     <div class="small-muted">Today's Profit</div>
@@ -112,7 +112,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-2">
             <div class="kpi-card kpi-3">
                 <div>
                     <div class="small-muted">Total Inventory Value</div>
@@ -124,7 +124,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-2">
             <div class="kpi-card kpi-4">
                 <div>
                     <div class="small-muted">Low Stock Items</div>
@@ -140,9 +140,9 @@
     </div>
 
     {{-- Panels: Left Top 5 & Right Low Stock --}}
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-2">
         <div class="col-md-7">
-            <div class="panel-box">
+            <div class="panel-box mb-2">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <div style="font-weight:700">Top 5 Products (Last 30 days)</div>
                 </div>

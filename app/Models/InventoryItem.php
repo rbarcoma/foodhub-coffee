@@ -18,6 +18,11 @@ class InventoryItem extends Model
         'status',
     ];
 
+    protected $casts = [
+        'total_stock' => 'decimal:2',
+        'reorder_level' => 'integer',
+    ];
+
     public function batches()
     {
         return $this->hasMany(InventoryBatch::class, 'inventory_item_id');
@@ -33,8 +38,9 @@ class InventoryItem extends Model
      */
     public function updateStatus()
     {
-        $stock = (int)$this->total_stock;
-        $reorder = (int)$this->reorder_level;
+        // Use float compare
+        $stock = (float) $this->total_stock;
+        $reorder = (float) $this->reorder_level;
 
         if ($stock <= 0) {
             $this->status = 'Out of Stock';

@@ -19,6 +19,13 @@ class InventoryBatch extends Model
         'expiry_date',
     ];
 
+    protected $casts = [
+        'quantity' => 'decimal:2',
+        'unit_cost' => 'decimal:2',
+        'obtained_date' => 'date',
+        'expiry_date' => 'date',
+    ];
+
     public function item()
     {
         return $this->belongsTo(InventoryItem::class, 'inventory_item_id');

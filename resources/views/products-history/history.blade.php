@@ -10,9 +10,9 @@
     <p class="text-muted">See what changed in your product states</p>
 
     {{-- SUMMARY CARDS --}}
-    <div class="row mb-4 g-3">
+    <div class="row mb-2 g-3">
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-1">
             <div>
                 <div class="small-muted">Product Changes This Month</div>
@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-2">
             <div>
                 <div class="small-muted">Last Change Employee</div>
@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-3">
             <div>
                 <div class="small-muted">Last Change Date</div>
@@ -41,7 +41,7 @@
             <div class="kpi-icon"><i class="fas fa-calendar-day"></i></div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-4">
             <div>
                 <div class="small-muted">Most Updated Product</div>

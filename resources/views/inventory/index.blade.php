@@ -1,4 +1,3 @@
-
 @extends('adminlte::page')
 
 @section('content')
@@ -25,9 +24,8 @@
 @endif
 
 {{-- summary of cards --}}
-<div class="row g-3 mb-4">
-
-    <div class="col-md-3">
+<div class="row g-3 mb-2">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-3">
             <div>
                 <div class="small-muted">Total Inventory Value</div>
@@ -38,8 +36,7 @@
             <div class="kpi-icon"><i class="fas fa-wallet"></i></div>
         </div>
     </div>
-
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-1">
             <div>
                 <div class="small-muted">Total Available Items</div>
@@ -48,8 +45,7 @@
             <div class="kpi-icon"><i class="fas fa-box"></i></div>
         </div>
     </div>
-
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-2">
             <div>
                 <div class="small-muted">Low Stock Items</div>
@@ -58,8 +54,7 @@
             <div class="kpi-icon"><i class="fas fa-exclamation-circle"></i></div>
         </div>
     </div>
-
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-4">
             <div>
                 <div class="small-muted">Out of Stock Items</div>
@@ -68,7 +63,6 @@
             <div class="kpi-icon"><i class="fas fa-times"></i></div>
         </div>
     </div>
-
 </div>
 
 {{-- Inventory Items Table --}}
@@ -81,172 +75,175 @@
         </button>
     </div>
     <div class="card-body">
-        <table id="inventoryTable" class="table table-bordered table-striped align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Item Category</th>
-                    <th>Type</th>
-                    <th>Quantity Unit</th>
-                    <th>Total Stock</th>
-                    <th>Reorder Level</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($items as $item)
+        <div class="table-responsive">
+            <table id="inventoryTable" class="table table-bordered table-striped align-middle">
+                <thead class="table-light">
                     <tr>
-                        <td>{{ $item->item_category }}</td>
-                        <td>{{ $item->type }}</td>
-                        <td>{{ $item->quantity_unit }}</td>
-                        <td>{{ $item->total_stock }}</td>
-                        <td>{{ $item->reorder_level }}</td>
-                        <td>
-                            @if($item->status === 'Available')
-                                <span class="badge bg-success">{{ $item->status }}</span>
-                            @elseif($item->status === 'Low Stock')
-                                <span class="badge bg-warning text-dark">{{ $item->status }}</span>
-                            @else
-                                <span class="badge bg-danger">{{ $item->status }}</span>
-                            @endif
-                        </td>
-                        <td>
-                            <!-- EDIT -->
-                            <button class="btn btn-sm btn-outline-primary"
-                                    data-toggle="modal"
-                                    data-target="#editItemModal{{ $item->id }}"> EDIT
-                            </button>
-                            <!-- DELETE BUTTON -->
-                            <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteItemModal{{ $item->id }}">
-                                DELETE
-                            </button>
-                        </td>
+                        <th>Item Category</th>
+                        <th>Type</th>
+                        <th>Quantity Unit</th>
+                        <th>Total Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                        <th>Action</th>
                     </tr>
-                    {{-- START DELETE MODAL --}}
-                    <div class="modal fade" id="deleteItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <form action="{{ route('inventory.deleteItem', $item->id) }}" method="POST" class="d-inline"           >
-                                    @csrf
-                                    @method('DELETE')
-                                    <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title">Delete Product</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <label for="form-label">
-                                            Please Input the password to proceed in <span class="text-danger ">DELETION</span>
-                                        </label>
-                                        <div class="mb-2">
-                                            <label class="form-label">Password</label>
-                                            <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
-                                            @error('password')
+                </thead>
+                <tbody>
+                    @foreach ($items as $item)
+                        <tr>
+                            <td>{{ $item->item_category }}</td>
+                            <td>{{ $item->type }}</td>
+                            <td>{{ $item->quantity_unit }}</td>
+                           <td>{{ number_format($item->total_stock, 2) }} {{ $item->quantity_unit }}</td>
+                            <td>{{ $item->reorder_level }}</td>
+                            <td>
+                                @if($item->status === 'Available')
+                                    <span class="badge bg-success">{{ $item->status }}</span>
+                                @elseif($item->status === 'Low Stock')
+                                    <span class="badge bg-warning text-dark">{{ $item->status }}</span>
+                                @else
+                                    <span class="badge bg-danger">{{ $item->status }}</span>
+                                @endif
+                            </td>
+                            <td>
+                                <!-- EDIT -->
+                                <button class="btn btn-sm btn-outline-primary"
+                                        data-toggle="modal"
+                                        data-target="#editItemModal{{ $item->id }}"> EDIT
+                                </button>
+                                <!-- DELETE BUTTON -->
+                                <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteItemModal{{ $item->id }}">
+                                    DELETE
+                                </button>
+                            </td>
+                        </tr>
+                        {{-- START DELETE MODAL --}}
+                        <div class="modal fade" id="deleteItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form action="{{ route('inventory.deleteItem', $item->id) }}" method="POST" class="d-inline"           >
+                                        @csrf
+                                        @method('DELETE')
+                                        <div class="modal-header bg-dark text-white">
+                                            <h5 class="modal-title">Delete Product</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <label for="form-label">
+                                                Please Input the password to proceed in <span class="text-danger ">DELETION</span>
+                                            </label>
+                                            <div class="mb-2">
+                                                <label class="form-label">Password</label>
+                                                <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
+                                                @error('password')
+                                                    <div class="invalid-feedback">
+                                                        {{ $message }}
+                                                    </div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
+                                            <button class="btn btn-danger" type="submit">Proceed</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {{-- END DELETE MODAL --}}
+                        {{-- START EDIT PASSWORD CONFIRMATION MODAL --}}
+                        {{-- <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form action="{{ route('inventory.verifyPassword', $item->id) }}" method="POST">
+                                        @csrf
+                                        <div class="modal-header bg-dark text-white">
+                                            <h5 class="modal-title">Confirm Edit</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
+                                        </div>
+
+                                        <div class="modal-body">
+                                            <label for="form-label">
+                                                Please input the password to proceed with <span class="text-primary">EDITING</span>
+                                            </label>
+                                            <div class="mb-2">
+                                                <label class="form-label">Password</label>
+                                                <input name="password" type="password" placeholder="Enter your password" required
+                                                    class="form-control @error('password') is-invalid @enderror">
+                                                @error('password')
                                                 <div class="invalid-feedback">
                                                     {{ $message }}
                                                 </div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
-                                        <button class="btn btn-danger" type="submit">Proceed</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                    {{-- END DELETE MODAL --}}
-                    {{-- START EDIT PASSWORD CONFIRMATION MODAL --}}
-                    {{-- <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <form action="{{ route('inventory.verifyPassword', $item->id) }}" method="POST">
-                                    @csrf
-                                    <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title">Confirm Edit</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
-                                    </div>
-
-                                    <div class="modal-body">
-                                        <label for="form-label">
-                                            Please input the password to proceed with <span class="text-primary">EDITING</span>
-                                        </label>
-                                        <div class="mb-2">
-                                            <label class="form-label">Password</label>
-                                            <input name="password" type="password" placeholder="Enter your password" required
-                                                class="form-control @error('password') is-invalid @enderror">
-                                            @error('password')
-                                            <div class="invalid-feedback">
-                                                {{ $message }}
+                                                @enderror
                                             </div>
-                                            @enderror
                                         </div>
-                                    </div>
 
-                                    <div class="modal-footer">
-                                        <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
-                                        <button class="btn btn-primary" type="submit">Proceed</button>
-                                    </div>
-                                </form>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
+                                            <button class="btn btn-primary" type="submit">Proceed</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div> --}}
+                        {{-- END EDIT PASSWORD CONFIRMATION MODAL --}}
+
+                        <!-- EDIT MODAL -->
+                        <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
+                            aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-sm">
+                                    <form action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+
+                                        <div class="modal-header bg-dark text-white">
+                                            <h5 class="modal-title" id="editItemModalLabel{{ $item->id }}">Edit Inventory Item</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
+                                        </div>
+
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">Item Category</label>
+                                                <input type="text" name="item_category" value="{{ $item->item_category }}" class="form-control" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label">Type</label>
+                                                <input type="text" name="type" value="{{ $item->type }}" class="form-control" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label">Quantity Unit</label>
+                                                <input type="text" name="quantity_unit" value="{{ $item->quantity_unit }}" class="form-control" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label">Total Stock</label>
+                                                <input type="number" name="total_stock" value="{{ $item->total_stock }}" class="form-control" required disabled>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label">Reorder Level</label>
+                                                <input type="number" name="reorder_level" value="{{ $item->reorder_level }}" class="form-control" min="1" required>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                         </div>
-                    </div> --}}
-                    {{-- END EDIT PASSWORD CONFIRMATION MODAL --}}
-
-                    <!-- EDIT MODAL -->
-                    <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
-                        aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content border-0 shadow-sm">
-                                <form action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-
-                                    <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title" id="editItemModalLabel{{ $item->id }}">Edit Inventory Item</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
-                                    </div>
-
-                                    <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label class="form-label">Item Category</label>
-                                            <input type="text" name="item_category" value="{{ $item->item_category }}" class="form-control" required>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label">Type</label>
-                                            <input type="text" name="type" value="{{ $item->type }}" class="form-control" required>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label">Quantity Unit</label>
-                                            <input type="text" name="quantity_unit" value="{{ $item->quantity_unit }}" class="form-control" required>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label">Total Stock</label>
-                                            <input type="number" name="total_stock" value="{{ $item->total_stock }}" class="form-control" required disabled>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label">Reorder Level</label>
-                                            <input type="number" name="reorder_level" value="{{ $item->reorder_level }}" class="form-control" min="1" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </tbody>
-        </table>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
+
 
 {{-- Most Used Stocks --}}
 
@@ -255,16 +252,16 @@
 
         <h6 class="font-weight-bold mb-3 ">Stock Availability</h6>
 
-        @php 
+        @php
             $stocks = $mostUsed->take(9)->values();
         @endphp
 
         <div class="row text-center">
 
             @for($col = 0; $col < 3; $col++)
-                <div class="col-md-4">
+                <div class="col-12 col-sm-6 col-lg-4">
                     @for($row = 0; $row < 3; $row++)
-                        @php 
+                        @php
                             $index = $col * 3 + $row;
                         @endphp
 
@@ -296,132 +293,134 @@
            + Add Batch Item
         </button>
     </div>
+   <div class="card-body">
+        <div class="table-responsive">
+            <table id="inventoryBatchTable" class="table table-bordered table-striped align-middle">
 
-    <div class="card-body">
-        <table id="inventoryBatchTable" class="table table-bordered table-striped align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Item Category</th>
-                    <th>Branch Title</th>
-                    <th>Quantity</th>
-                    <th>Unit Cost</th>
-                    <th>Supplier</th>
-                    <th>Obtained Date</th>
-                    <th>Expiry Date</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                    @foreach ($batches as $batch)
-                        <tr>
-                            <td>{{ $batch->item->item_category ?? '—' }}</td>
-                            <td>{{ $batch->title }}</td>
-                            <td>{{ $batch->quantity }}</td>
-                            <td>₱ {{ number_format($batch->unit_cost, 2) }}</td>
-                            <td>{{ $batch->supplier ?? '—' }}</td>
-                            <td>{{ $batch->obtained_date ?? '—' }}</td>
-                            <td>{{ $batch->expiry_date ?? '—' }}</td>
-                            <td>
-                                <!-- Edit Button -->
-                                <button class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#editBatchModal{{ $batch->id }}">
-                                    EDIT
-                                </button>
-                                <!-- Delete Button -->
-                                 <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteBatchModal{{ $batch->id }}" >DELETE</button>
-                            </td>
-                        </tr>
+                <thead class="table-light">
+                    <tr>
+                        <th>Item Category</th>
+                        <th>Branch Title</th>
+                        <th>Quantity</th>
+                        <th>Unit Cost</th>
+                        <th>Supplier</th>
+                        <th>Obtained Date</th>
+                        <th>Expiry Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                        @foreach ($batches as $batch)
+                            <tr>
+                                <td>{{ $batch->item->item_category ?? '—' }}</td>
+                                <td>{{ $batch->title }}</td>
+                                <td>{{ number_format($batch->quantity, 2) }}</td>
+                                <td>₱ {{ number_format($batch->unit_cost, 2) }}</td>
+                                <td>{{ $batch->supplier ?? '—' }}</td>
+                                <td>{{ $batch->obtained_date ?? '—' }}</td>
+                                <td>{{ $batch->expiry_date ?? '—' }}</td>
+                                <td>
+                                    <!-- Edit Button -->
+                                    <button class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#editBatchModal{{ $batch->id }}">
+                                        EDIT
+                                    </button>
+                                    <!-- Delete Button -->
+                                    <button class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteBatchModal{{ $batch->id }}" >DELETE</button>
+                                </td>
+                            </tr>
 
-                        {{-- START DELETE MODAL --}}
-                        <div class="modal fade" id="deleteBatchModal{{ $batch->id }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <form action="{{ route('inventory.deleteBatch', $batch->id) }}" method="POST" class="d-inline"           >
-                                        @csrf
-                                        @method('DELETE')
-                                        <div class="modal-header bg-dark text-white">
-                                            <h5 class="modal-title">Delete Product</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <label for="form-label">
-                                                Please Input the password to proceed in <span class="text-danger ">DELETION</span>
-                                            </label>
-                                            <div class="mb-2">
-                                                <label class="form-label">Password</label>
-                                                <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
-                                                @error('password')
-                                                    <div class="invalid-feedback">
-                                                        {{ $message }}
-                                                    </div>
-                                                @enderror
+                            {{-- START DELETE MODAL --}}
+                            <div class="modal fade" id="deleteBatchModal{{ $batch->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <form action="{{ route('inventory.deleteBatch', $batch->id) }}" method="POST" class="d-inline"           >
+                                            @csrf
+                                            @method('DELETE')
+                                            <div class="modal-header bg-dark text-white">
+                                                <h5 class="modal-title">Delete Product</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                             </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
-                                            <button class="btn btn-danger" type="submit">Proceed</button>
-                                        </div>
-                                    </form>
+                                            <div class="modal-body">
+                                                <label for="form-label">
+                                                    Please Input the password to proceed in <span class="text-danger ">DELETION</span>
+                                                </label>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Password</label>
+                                                    <input name="password" type="password" placeholder="Enter your password" required class="form-control @error('password') is-invalid @enderror" >
+                                                    @error('password')
+                                                        <div class="invalid-feedback">
+                                                            {{ $message }}
+                                                        </div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button>
+                                                <button class="btn btn-danger" type="submit">Proceed</button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- EDIT MODAL  -->
-                        <div class="modal fade" id="editBatchModal{{ $batch->id }}" tabindex="-1"
-                            aria-labelledby="editBatchModalLabel{{ $batch->id }}" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content border-0 shadow-sm">
-                                    <form action="{{ route('inventory.updateBatch', $batch->id) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
+                            <!-- EDIT MODAL  -->
+                            <div class="modal fade" id="editBatchModal{{ $batch->id }}" tabindex="-1"
+                                aria-labelledby="editBatchModalLabel{{ $batch->id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-sm">
+                                        <form action="{{ route('inventory.updateBatch', $batch->id) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
 
-                                        <div class="modal-header bg-dark text-white">
-                                            <h5 class="modal-title" id="editBatchModalLabel{{ $batch->id }}">Edit Batch</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
-                                        </div>
-
-                                        <div class="modal-body">
-                                            <div class="mb-3">
-                                                <label class="form-label">Branch Title</label>
-                                                <input type="text" name="title" value="{{ $batch->title }}" class="form-control" required>
+                                            <div class="modal-header bg-dark text-white">
+                                                <h5 class="modal-title" id="editBatchModalLabel{{ $batch->id }}">Edit Batch</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                             </div>
 
-                                            <div class="mb-3">
-                                                <label class="form-label">Quantity</label>
-                                                <input type="number" name="quantity" value="{{ $batch->quantity }}" class="form-control" required>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Branch Title</label>
+                                                    <input type="text" name="title" value="{{ $batch->title }}" class="form-control" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Quantity</label>
+                                                    <input type="number" name="quantity" step="0.01" min="0" class="form-control" value="{{ old('quantity', isset($batch) ? $batch->quantity : '') }}">
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Unit Cost (₱)</label>
+                                                    <input type="number" step="0.01" name="unit_cost" value="{{ $batch->unit_cost }}" class="form-control" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Supplier</label>
+                                                    <input type="text" name="supplier" value="{{ $batch->supplier }}" class="form-control">
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Obtained Date</label>
+                                                    <input type="date" name="obtained_date" value="{{ $batch->obtained_date }}" class="form-control">
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Expiry Date</label>
+                                                    <input type="date" name="expiry_date" value="{{ $batch->expiry_date }}" class="form-control">
+                                                </div>
                                             </div>
 
-                                            <div class="mb-3">
-                                                <label class="form-label">Unit Cost (₱)</label>
-                                                <input type="number" step="0.01" name="unit_cost" value="{{ $batch->unit_cost }}" class="form-control" required>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Save Changes</button>
                                             </div>
-
-                                            <div class="mb-3">
-                                                <label class="form-label">Supplier</label>
-                                                <input type="text" name="supplier" value="{{ $batch->supplier }}" class="form-control">
-                                            </div>
-
-                                            <div class="mb-3">
-                                                <label class="form-label">Obtained Date</label>
-                                                <input type="date" name="obtained_date" value="{{ $batch->obtained_date }}" class="form-control">
-                                            </div>
-
-                                            <div class="mb-3">
-                                                <label class="form-label">Expiry Date</label>
-                                                <input type="date" name="expiry_date" value="{{ $batch->expiry_date }}" class="form-control">
-                                            </div>
-                                        </div>
-
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                            <button type="submit" class="btn btn-primary">Save Changes</button>
-                                        </div>
-                                    </form>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    @endforeach
-            </tbody>
-        </table>
+                        @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
@@ -549,7 +548,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Quantity</label>
-                        <input type="number" name="quantity" class="form-control" min="1" placeholder="Quantity of Product" required>
+                        <input type="number" name="quantity" step="0.01" min="0" class="form-control" value="{{ old('quantity', isset($batch) ? $batch->quantity : '') }}">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Unit Cost (₱)</label>
@@ -746,6 +745,7 @@ document.addEventListener('DOMContentLoaded', function() {
     .kpi-2 { background:#fffeea; border:1px solid #696800; }
     .kpi-3 { background:#eaf3ff; border:1px solid #00478f; }
     .kpi-4 { background:#fff2f2; border:1px solid #770000; }
+
 </style>
 
 

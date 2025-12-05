@@ -40,7 +40,7 @@ class ManageProductsController extends Controller
         ));
     }
 
-    // Store New Product 
+    // Store New Product
 
     public function store(Request $request)
     {

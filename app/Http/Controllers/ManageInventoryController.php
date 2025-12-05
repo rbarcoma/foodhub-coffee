@@ -121,31 +121,34 @@ class ManageInventoryController extends Controller
     // ADD BATCH ITEM
     public function addBatch(Request $request)
     {
-        $validated = $request->validate([
-            'item_id' => 'required|exists:inventory_items,id',
-            'title' => 'required|string|max:255',
-            'quantity' => 'required|integer|min:1',
-            'unit_cost' => 'required|numeric|min:0',
-            'supplier' => 'nullable|string|max:255',
-            'obtained_date' => 'nullable|date',
-            'expiry_date' => 'nullable|date|after_or_equal:obtained_date',
-        ]);
+    $validated = $request->validate([
+        'item_id' => 'required|exists:inventory_items,id',
+        'title' => 'required|string|max:255',
+        'quantity' => 'required|numeric|min:0.01', // changed to numeric
+        'unit_cost' => 'required|numeric|min:0',
+        'supplier' => 'nullable|string|max:255',
+        'obtained_date' => 'nullable|date',
+        'expiry_date' => 'nullable|date|after_or_equal:obtained_date',
+    ]);
 
-        $batch = InventoryBatch::create([
-            'inventory_item_id' => $validated['item_id'],
-            'title' => $validated['title'],
-            'quantity' => $validated['quantity'],
-            'unit_cost' => $validated['unit_cost'],
-            'supplier' => $validated['supplier'] ?? '',
-            'obtained_date' => $validated['obtained_date'] ?? null,
-            'expiry_date' => $validated['expiry_date'] ?? null,
-        ]);
+    $batch = InventoryBatch::create([
+        'inventory_item_id' => $validated['item_id'],
+        'title' => $validated['title'],
+        'quantity' => round((float)$validated['quantity'], 2),
+        'unit_cost' => round((float)$validated['unit_cost'], 2),
+        'supplier' => $validated['supplier'] ?? '',
+        'obtained_date' => $validated['obtained_date'] ?? null,
+        'expiry_date' => $validated['expiry_date'] ?? null,
+    ]);
 
-        $item = InventoryItem::find($validated['item_id']);
-        $item->total_stock += $validated['quantity'];
-        $item->updateStatus();
+    $item = InventoryItem::find($validated['item_id']);
 
-        $this->refreshAffectedProducts($item);
+    // add using float rounding
+    $item->total_stock = round((float)$item->total_stock + (float)$validated['quantity'], 2);
+    $item->save();
+    $item->updateStatus();
+
+    $this->refreshAffectedProducts($item);
 
         return redirect()->back()->with('success', 'Batch added successfully!');
     }
@@ -157,27 +160,27 @@ class ManageInventoryController extends Controller
             'item_category' => 'required|string|max:255',
             'type' => 'required|string|max:255',
             'quantity_unit' => 'required|string|max:100',
-            'total_stock' => 'required|integer|min:0',
+            'absolute_total_stock' => 'required|numeric|min:0',
             'reorder_level' => 'required|integer|min:1',
         ]);
 
         $item = InventoryItem::findOrFail($id);
         $item->update($validated);
         $item->updateStatus();
+        $item->total_stock = round((float)$validated['absolute_total_stock'], 2);
+
 
         $this->refreshAffectedProducts($item);
 
         return redirect()->back()->with('success', 'Item updated successfully!');
     }
 
-
-
     //  UPDATE BATCH
     public function updateBatch(Request $request, $id)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'quantity' => 'required|integer|min:1',
+            'quantity' => 'required|numeric|min:0.00',
             'unit_cost' => 'required|numeric|min:0',
             'supplier' => 'nullable|string|max:255',
             'obtained_date' => 'nullable|date',
@@ -187,12 +190,22 @@ class ManageInventoryController extends Controller
         $batch = InventoryBatch::findOrFail($id);
         $item = InventoryItem::find($batch->inventory_item_id);
 
-        $oldQty = $batch->quantity;
-        $newQty = $validated['quantity'];
-        $diff = $newQty - $oldQty;
+        $oldQty = (float)$batch->quantity;
+        $newQty = (float)$validated['quantity'];
+        $diff = round($newQty - $oldQty, 2);
 
-        $batch->update($validated);
-        $item->total_stock += $diff;
+        $batch->update([
+            'title' => $validated['title'],
+            'quantity' => round($newQty, 2),
+            'unit_cost' => round($validated['unit_cost'], 2),
+            'supplier' => $validated['supplier'] ?? null,
+            'obtained_date' => $validated['obtained_date'] ?? null,
+            'expiry_date' => $validated['expiry_date'] ?? null,
+        ]);
+
+        $item->total_stock = round((float)$item->total_stock + $diff, 2);
+        if ($item->total_stock < 0) $item->total_stock = 0.00;
+        $item->save();
         $item->updateStatus();
 
         $this->refreshAffectedProducts($item);
@@ -213,19 +226,15 @@ class ManageInventoryController extends Controller
         $batch = InventoryBatch::findOrFail($id);
         $item = InventoryItem::find($batch->inventory_item_id);
 
-        $item->total_stock -= $batch->quantity;
-        if ($item->total_stock < 0) {
-            $item->total_stock = 0;
-        }
-
+        $item->total_stock = round((float)$item->total_stock - (float)$batch->quantity, 2);
+        if ($item->total_stock < 0) $item->total_stock = 0.00;
+        $item->save();
         $item->updateStatus();
-        $this->refreshAffectedProducts($item);
 
         $batch->delete();
 
         return redirect()->back()->with('success', 'Batch deleted successfully!');
     }
-
 
     //  ADD SUPPLIER
     public function addSupplier(Request $request)

@@ -112,7 +112,7 @@
     </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered">
+            <table id="LoginHistoryTable" class="table table-bordered">
                 <thead class="table-light text-center">
                     <tr>
                         <th>Log In Time</th>
@@ -200,6 +200,22 @@
                 <h5 class="modal-title ">Change Password</h5>
                 <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
             </div>
+            <div class="mb-2 mt-2 pl-3 pr-3">
+                <small class="text-muted">Password Requirements:</small>
+                <ul id="passwordRules" class="small pl-3">
+                    <li id="rule-length" class="text-danger">Minimum 8 characters</li>
+                    <li id="rule-lower" class="text-danger">At least 1 lowercase letter</li>
+                    <li id="rule-upper" class="text-danger">At least 1 uppercase letter</li>
+                    <li id="rule-number" class="text-danger">At least 1 number</li>
+                    <li id="rule-special" class="text-danger">At least 1 special character (@$!%*#?&)</li>
+                </ul>
+            </div>
+            <div class="mb-2 pl-3 pr-3">
+                <label class="form-label">Password Strength</label>
+                <div class="progress">
+                    <div id="passwordStrengthBar" class="progress-bar bg-danger" style="width: 0%"></div>
+                </div>
+            </div>
 
             <div class="modal-body">
                 <div class="mb-3">
@@ -223,6 +239,9 @@
                 <button type="submit" class="btn btn-primary">Change Password</button>
             </div>
         </form>
+
+
+
     </div>
 </div>
 
@@ -302,6 +321,105 @@ function previewAvatar(e){
 }
 </script>
 <script>
+
+    // REAL-TIME PASSWORD VALIDATION
+document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.querySelector("input[name='password']");
+    const confirmInput = document.querySelector("input[name='password_confirmation']");
+    const submitBtn = document.querySelector("#changePasswordModal button[type='submit']");
+
+    // rule elements (must match IDs in your modal)
+    const rules = {
+        length: document.getElementById("rule-length"),
+        lower: document.getElementById("rule-lower"),
+        upper: document.getElementById("rule-upper"),
+        number: document.getElementById("rule-number"),
+        special: document.getElementById("rule-special"),
+    };
+
+    const strengthBar = document.getElementById("passwordStrengthBar");
+    const totalRules = Object.keys(rules).length;
+
+    // Validate once on load in case modal reopened and fields retained
+    function initialValidate() {
+        if (passwordInput) {
+            validatePassword();
+        }
+    }
+
+    // Main validation worker
+    function validatePassword() {
+        const val = passwordInput.value || "";
+
+        const checks = {
+            length: val.length >= 8,
+            lower: /[a-z]/.test(val),
+            upper: /[A-Z]/.test(val),
+            number: /[0-9]/.test(val),
+            // broader special chars: any non-alphanumeric char
+            special: /[^A-Za-z0-9]/.test(val)
+        };
+
+        // Update each rule UI
+        Object.keys(checks).forEach(key => {
+            updateRule(rules[key], checks[key]);
+        });
+
+        // Count passed rules
+        const passedRules = Object.values(checks).reduce((sum, v) => sum + (v ? 1 : 0), 0);
+
+        // Ensure 100% when all pass
+        let percent = Math.round((passedRules / totalRules) * 100);
+        if (passedRules === totalRules) percent = 100;
+
+        // Set width (use percent + '%')
+        strengthBar.style.width = percent + "%";
+
+        // Color logic (full green only when all pass)
+        if (passedRules === totalRules) {
+            strengthBar.className = "progress-bar bg-success";
+        } else if (passedRules >= Math.ceil(totalRules * 0.6)) {
+            // medium threshold (>=60%)
+            strengthBar.className = "progress-bar bg-warning";
+        } else {
+            strengthBar.className = "progress-bar bg-danger";
+        }
+
+        checkSubmitEligibility();
+    }
+
+    function updateRule(element, passed) {
+        if (!element) return;
+        element.classList.toggle("text-success", passed);
+        element.classList.toggle("text-danger", !passed);
+    }
+
+    function checkSubmitEligibility() {
+        const allPassed = [...document.querySelectorAll("#passwordRules li")]
+            .every(li => li.classList.contains("text-success"));
+
+        const confirmMatch =
+            passwordInput.value !== "" &&
+            passwordInput.value === confirmInput.value;
+
+        submitBtn.disabled = !(allPassed && confirmMatch);
+    }
+
+    // Event listeners
+    passwordInput.addEventListener("input", validatePassword);
+    confirmInput.addEventListener("input", checkSubmitEligibility);
+
+    // Also validate when modal opens (handles when user typed, closed, reopened)
+    $('#changePasswordModal').on('shown.bs.modal', function () {
+        // re-run validation when modal shown (Bootstrap)
+        initialValidate();
+    });
+
+    // run initial validation in case fields have values
+    initialValidate();
+});
+
+
     @if($activeSession)
         const loginAt = new Date("{{ $activeSession->login_at }}");
 
@@ -319,6 +437,20 @@ function previewAvatar(e){
 
         setInterval(updateDuration, 1000);
     @endif
+
+
+
+    $(function () {
+        $('#LoginHistoryTable').DataTable({
+            responsive: true,
+            autoWidth: true,
+            pageLength: 10,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+            }
+        });
+    });
 </script>
 
 

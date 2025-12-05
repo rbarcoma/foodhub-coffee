@@ -24,9 +24,9 @@
     </div>
 @endif
 
-  <div class="row mb-4 g-3">
+  <div class="row mb-2 g-3">
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-1">
             <div>
                 <div class="small-muted">Total Products</div>
@@ -36,7 +36,7 @@
         </div>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-2">
             <div>
                 <div class="small-muted">Avg Profit Margin</div>
@@ -46,7 +46,7 @@
         </div>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-3">
             <div>
                 <div class="small-muted">Available Products</div>
@@ -56,7 +56,7 @@
         </div>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-3 mb-2">
         <div class="kpi-card kpi-4">
             <div>
                 <div class="small-muted">Unavailable Products</div>
@@ -336,7 +336,7 @@
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label class="form-label">Product Name</label>
-                    <input type="text" name="name" class="form-control" placeholder="Enter Product Name" required>
+                    <input type="text"  id="productName" name="name" class="form-control" placeholder="Enter Product Name" required>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Price</label>
@@ -553,6 +553,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 </script>
+
+<script>
+document.getElementById('productName').addEventListener('input', function () {
+    this.value = this.value.replace(/[^A-Za-z\s]/g, '');
+});
+</script>
+
 @endpush
 
 <style>

@@ -12,7 +12,7 @@
     <h4 class="mb-3 font-weight-bold">Daily Sale Summary</h4>
     <div class="row mb-4 g-3">
 
-        <div class="col-md-4">
+        <div class="col-md-4 mb-2">
             <div class="kpi-card kpi-1">
                 <div>
                     <div class="small-muted">Total # of Sales</div>
@@ -24,7 +24,7 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-4 mb-2">
             <div class="kpi-card kpi-2">
                 <div>
                     <div class="small-muted">Top Selling Products</div>
@@ -41,7 +41,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 mb-2">
             <div class="kpi-card kpi-3">
                 <div>
                     <div class="small-muted">Total Gross</div>

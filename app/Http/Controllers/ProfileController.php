@@ -124,8 +124,19 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|string|min:8|confirmed',
+            'current_password' => ['required'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/[a-z]/',
+                'regex:/[A-Z]/',
+                'regex:/[0-9]/',
+                'regex:/[@$!%*#?&]/', 
+                'confirmed'
+            ],
+        ], [
+            'password.regex' => 'Password must contain at least 1 uppercase, 1 lowercase, 1 number, and 1 special character.'
         ]);
 
         if (!Hash::check($request->current_password, $user->password)) {
@@ -137,6 +148,7 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.index')->with('success', 'Password changed successfully.');
     }
+
 
     // Optional JSON endpoint for ajax datatable
     public function loginHistory(Request $request)

@@ -10,6 +10,8 @@ use App\Models\InventoryItem;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Models\ProductRequirement;
+use App\Models\InventoryLog;
 use PDF;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\SalesExport;
@@ -234,6 +236,40 @@ class SaleController extends Controller
             return redirect()->route('sales.create')->with('error','Failed to complete sale: '.$e->getMessage());
         }
     }
+
+
+    protected function deductInventoryForSale(int $productId, float $soldQty)
+    {
+        DB::transaction(function () use ($productId, $soldQty) {
+            $requirements = ProductRequirement::where('product_id', $productId)
+                ->with('inventoryItem')
+                ->get();
+
+            foreach ($requirements as $req) {
+                $inventoryItem = $req->inventoryItem;
+                if (!$inventoryItem) continue;
+
+                // total quantity to subtract = quantity_used * soldQty
+                $toSubtract = round((float)$req->quantity_used * $soldQty, 2);
+
+                // update inventory item
+                $inventoryItem->total_stock = round((float)$inventoryItem->total_stock - $toSubtract, 2);
+                if ($inventoryItem->total_stock < 0) $inventoryItem->total_stock = 0.00;
+
+                $inventoryItem->save();
+                $inventoryItem->updateStatus();
+
+                // Optionally create a log entry
+                InventoryLog::create([
+                    'inventory_id' => $inventoryItem->id,
+                    'change' => -$toSubtract,
+                    'notes' => "Sale deduction for product {$productId} (sold qty: {$soldQty})",
+                    'user_id' => auth()->id(),
+                ]);
+            }
+        });
+    }
+
 
 
     // simple history view
