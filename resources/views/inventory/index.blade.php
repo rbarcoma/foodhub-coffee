@@ -253,36 +253,38 @@
 <div class="card shadow-sm mb-4 border-0">
     <div class="card-body">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h6 class="fw-bold m-0 font-weight-bold">Stock Availability</h6>
-            <i class="bi bi-graph-up-arrow fs-5 text-success"></i>
-        </div>
+        <h6 class="font-weight-bold mb-3 ">Stock Availability</h6>
 
-        @if($mostUsed->isEmpty())
-            <p class="text-muted text-center m-0">No usage data yet...</p>
+        @php 
+            $stocks = $mostUsed->take(9)->values();
+        @endphp
 
-        @else
         <div class="row text-center">
 
-            @foreach ($mostUsed->chunk(2) as $chunk)
-                <div class="col-md-6 mb-3">
-                    <div class="p-3 rounded shadow-sm bg-light border " style="min-height: 90px;">
-                        @foreach ($chunk as $index => $m)
-                            <div class="mb-2" class="fs-3">
-                                <strong >{{ $loop->parent->index * 2 + $loop->iteration }}.</strong>
-                                <span class="text-capitalize">{{ $m->item_category }}</span>
-                                <span class="text-muted"> — {{ number_format($m->total_used) }} used</span>
+            @for($col = 0; $col < 3; $col++)
+                <div class="col-md-4">
+                    @for($row = 0; $row < 3; $row++)
+                        @php 
+                            $index = $col * 3 + $row;
+                        @endphp
+
+                        @if(isset($stocks[$index]))
+                            <div class="mb-2">
+                                <strong>{{ $index + 1 }}.</strong>
+                                <span class="text-capitalize">{{ $stocks[$index]->item_category }}</span>
+                                <span class="text-muted">— {{ number_format($stocks[$index]->total_used) }} used</span>
                             </div>
-                        @endforeach
-                    </div>
+                        @endif
+
+                    @endfor
                 </div>
-            @endforeach
+            @endfor
 
         </div>
-        @endif
 
     </div>
 </div>
+
 
 
 {{-- Inventory Batch Items Table --}}
