@@ -26,7 +26,6 @@ class DashboardController extends Controller
         $todaysCost = (float) $todaysSalesQuery->sum('total_cost');
         $todaysProfit = round($todaysSalesAmount - $todaysCost, 2);
 
-        // --- Total inventory value (based on inventory batches: quantity * unit_cost) ---
         $totalInventoryValue = (float) InventoryBatch::sum(DB::raw('quantity * unit_cost'));
 
         // --- Low stock items count & list ---
@@ -37,7 +36,6 @@ class DashboardController extends Controller
         $lowStockCount = $lowStockItems->count();
 
         // --- Top 5 Products (by qty sold, last 30 days) ---
-        // aggregate sale_items quantity grouped by product & show product name and total sold
         $topProducts = DB::table('sale_items as si')
             ->join('sales as s', 'si.sale_id', '=', 's.id')
             ->join('products as p', 'si.product_id', '=', 'p.id')
@@ -48,13 +46,11 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // --- Recent Sales (last 6) ---
         $recentSales = Sale::with('user')
             ->latest()
             ->take(6)
             ->get();
 
-        // --- Recent sales compact rows for table display (id, staff, time, items count, amount) ---
         $recentSalesRows = $recentSales->map(function ($s) {
             return (object)[
                 'sale_code' => $s->sale_code,
@@ -65,6 +61,15 @@ class DashboardController extends Controller
             ];
         });
 
+        $expiringSoon = InventoryBatch::whereNotNull('expiry_date')
+            ->whereBetween('expiry_date', [
+                Carbon::now()->toDateString(),
+                Carbon::now()->addDays(7)->toDateString()
+            ])
+            ->orderBy('expiry_date', 'asc')
+            ->get();
+
+
         return view('dashboard.index', [
             'todaysSalesAmount' => $todaysSalesAmount,
             'todaysProfit' => $todaysProfit,
@@ -73,6 +78,7 @@ class DashboardController extends Controller
             'lowStockItems' => $lowStockItems,
             'topProducts' => $topProducts,
             'recentSalesRows' => $recentSalesRows,
+            'expiringSoon' => $expiringSoon,
         ]);
     }
 }

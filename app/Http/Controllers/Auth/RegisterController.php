@@ -51,10 +51,23 @@ class RegisterController extends Controller
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/[a-z]/',        // at least 1 lowercase
+                'regex:/[A-Z]/',        // at least 1 uppercase
+                'regex:/[0-9]/',        // at least 1 number
+                'regex:/[@$!%*#?&]/',   // at least 1 special char
+                'confirmed',
+            ],
+        ], [
+            // custom error messages
+            'password.min' => 'Password must be at least 8 characters.',
+            'password.regex' => 'Password must contain lowercase, uppercase, number, and special character.',
         ]);
     }
-
     /**
      * Create a new user instance after a valid registration.
      *

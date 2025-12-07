@@ -15,6 +15,8 @@ use App\Http\Controllers\ProductHistoryController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\OtpController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 
@@ -29,11 +31,27 @@ use Illuminate\Http\Request;
 |
 */
 
+
+// Route::get('/otp/verify', [OtpController::class, 'showVerifyForm'])->name('otp.verify');
+// Route::post('/otp/verify', [OtpController::class, 'verifyOtp'])->name('otp.verify.submit');
+// Route::post('/password/otp-send', [OtpController::class, 'sendOtp'])->name('otp.send');
+
+// Send OTP
+Route::post('/password/otp-send', [OtpController::class, 'sendOtp'])->name('otp.send');
+
+// OTP Verify Page
+Route::get('/otp/verify', [OtpController::class, 'showVerifyForm'])->name('otp.verify');
+Route::post('/otp/verify', [OtpController::class, 'verifyOtp'])->name('otp.verify.submit');
+
+
 Route::get('/', function () {
     // return view('welcome');
     return Redirect::to('/login');
 });
 
+Route::get('/logout', function() {
+    abort(404); // Disable GET logout
+});
 
 Auth::routes();
 
@@ -131,7 +149,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/product-history', [ProductHistoryController::class, 'index'])->name('product.history');
-
     Route::get('/product-history', [ManageProductsController::class, 'showHistory'])->name('product.history');
     Route::get('/product-history/{id}', [ManageProductsController::class, 'showHistoryDetails']);
 
@@ -157,6 +174,19 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', 'index')->name('dashboard');
     });
 
+    Route::post('/inventory/check-password', function (Illuminate\Http\Request $request) {
+        return response()->json([
+            'valid' => \Illuminate\Support\Facades\Hash::check($request->password, auth()->user()->password)
+        ]);
+    })->name('password.check');
 
+    Route::post('/check-password', function (Request $request) {
+        return response()->json([
+            'valid' => Hash::check($request->password, auth()->user()->password)
+        ]);
+    })->name('check.password')->middleware('auth');
 
+    Route::post('/logout', [LogoutController::class, 'logout'])->name('logout.custom');
+
+    
 });

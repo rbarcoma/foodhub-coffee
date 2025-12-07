@@ -80,6 +80,44 @@
         max-height: 375px;
     }
 
+    .expiring-scroll {
+        max-height: 320px; /* ~6 rows */
+        overflow-y: auto;
+        padding-right: 6px;
+    }
+
+    .expiring-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .expiring-scroll::-webkit-scrollbar-thumb {
+        background: #cfcfcf;
+        border-radius: 10px;
+    }
+
+    .expiring-scroll::-webkit-scrollbar-thumb:hover {
+        background: #b1b1b1;
+    }
+
+    .expiring-scroll {
+        max-height: 320px; /* ~6 rows */
+        overflow-y: auto;
+        padding-right: 6px;
+    }
+
+    .expiring-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .expiring-scroll::-webkit-scrollbar-thumb {
+        background: #cfcfcf;
+        border-radius: 10px;
+    }
+
+    .expiring-scroll::-webkit-scrollbar-thumb:hover {
+        background: #b1b1b1;
+    }
+
 
 
 </style>
@@ -190,6 +228,61 @@
         </div>
     </div>
 
+    {{-- Expiring Soon Table (Next 7 Days) --}}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="recent-table">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div style="font-weight:700">Expiring Soon (Next 7 Days)</div>
+                    <div class="small-muted">Expiration alerts</div>
+                </div>
+
+                <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+                    <table class="table table-borderless">
+                       <thead class="sticky-top bg-white">
+                            <tr style="border-top:1px solid #eaeaea;border-bottom:1px solid #eaeaea;">
+                                <th>Item</th>
+                                <th>Branch Title</th>
+                                <th>Quantity</th>
+                                <th>Expiry Date</th>
+                                <th>Days Left</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($expiringSoon as $b)
+                                @php
+                                    $daysLeft = \Carbon\Carbon::now()->diffInDays($b->expiry_date, false);
+
+                                    // color highlight
+                                    $color = $daysLeft <= 2 ? '#ff6b6b' : ($daysLeft <= 5 ? '#ffa502' : '#ffda79');
+                                @endphp
+
+                                <tr>
+                                    <td>{{ $b->item->item_category ?? '—' }}</td>
+                                    <td>{{ $b->title }}</td>
+                                    <td>{{ number_format($b->quantity, 2) }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($b->expiry_date)->format('Y-m-d') }}</td>
+                                    <td style="font-weight:700; color: {{ $color }}">
+                                        {{ $daysLeft }} day(s)
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        No items expiring within the next 7 days.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     {{-- Recent Sales Table --}}
     <div class="row">
         <div class="col-12">
@@ -228,6 +321,9 @@
 
             </div>
         </div>
+
+
+
     </div>
 
 </div>

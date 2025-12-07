@@ -193,7 +193,7 @@
                             aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content border-0 shadow-sm">
-                                    <form action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
+                                    <form class="editItemForm" data-id="{{ $item->id }}" action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
 
@@ -220,7 +220,9 @@
 
                                             <div class="mb-3">
                                                 <label class="form-label">Total Stock</label>
-                                                <input type="number" name="total_stock" value="{{ $item->total_stock }}" class="form-control" required disabled>
+                                                <input type="number" value="{{ $item->total_stock }}" class="form-control" disabled>
+
+                                                <input type="hidden" name="absolute_total_stock" value="{{ $item->total_stock }}">
                                             </div>
 
                                             <div class="mb-3">
@@ -317,8 +319,9 @@
                                 <td>{{ number_format($batch->quantity, 2) }}</td>
                                 <td>₱ {{ number_format($batch->unit_cost, 2) }}</td>
                                 <td>{{ $batch->supplier ?? '—' }}</td>
-                                <td>{{ $batch->obtained_date ?? '—' }}</td>
-                                <td>{{ $batch->expiry_date ?? '—' }}</td>
+                                <td>{{ $batch->obtained_date ? \Carbon\Carbon::parse($batch->obtained_date)->format('Y-m-d') : '—' }}</td>
+                                <td>{{ $batch->expiry_date ? \Carbon\Carbon::parse($batch->expiry_date)->format('Y-m-d') : '—' }}</td>
+
                                 <td>
                                     <!-- Edit Button -->
                                     <button class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#editBatchModal{{ $batch->id }}">
@@ -368,12 +371,12 @@
                                 aria-labelledby="editBatchModalLabel{{ $batch->id }}" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content border-0 shadow-sm">
-                                        <form action="{{ route('inventory.updateBatch', $batch->id) }}" method="POST">
+                                        <form class="editItemForm" action="{{ route('inventory.updateBatch', $batch->id) }}" method="POST">
                                             @csrf
                                             @method('PUT')
 
                                             <div class="modal-header bg-dark text-white">
-                                                <h5 class="modal-title" id="editBatchModalLabel{{ $batch->id }}">Edit Batch</h5>
+                                                <h5 class="modal-title">Edit Batch</h5>
                                                 <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                             </div>
 
@@ -385,7 +388,7 @@
 
                                                 <div class="mb-3">
                                                     <label class="form-label">Quantity</label>
-                                                    <input type="number" name="quantity" step="0.01" min="0" class="form-control" value="{{ old('quantity', isset($batch) ? $batch->quantity : '') }}">
+                                                    <input type="number" name="quantity" step="0.01" min="0" value="{{ $batch->quantity }}" class="form-control" required>
                                                 </div>
 
                                                 <div class="mb-3">
@@ -585,6 +588,33 @@
     </div>
 </div>
 
+<!-- GLOBAL CONFIRM PASSWORD MODAL -->
+<div class="modal fade" id="confirmPasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">Confirm Changes</h5>
+                <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Please enter your password to continue editing.</p>
+
+                <div class="mb-2">
+                    <label class="form-label">Password</label>
+                    <input id="editConfirmPassword" type="password" class="form-control" placeholder="Enter yout password">
+                    <small id="passwordError" class="text-danger d-none">Incorrect password.</small>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" id="confirmPasswordBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 
 @push('js')
@@ -688,6 +718,51 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+    let pendingForm = null;
+
+    $(document).ready(function () {
+
+        // Intercept Edit Item form submit
+        $(".editItemForm").on("submit", function (e) {
+            e.preventDefault();
+
+            pendingForm = this;
+
+            // clear previous errors + password input
+            $("#editConfirmPassword").val("");
+            $("#passwordError").addClass("d-none");
+
+            // show confirmation modal
+            $("#confirmPasswordModal").modal("show");
+        });
+
+        // Handle confirm button click
+        $("#confirmPasswordBtn").on("click", function () {
+
+            let password = $("#editConfirmPassword").val().trim();
+            if (!password) return;
+
+            $.ajax({
+                url: "{{ route('password.check') }}",
+                method: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    password: password
+                },
+                success: function (res) {
+                    if (res.valid) {
+                        pendingForm.submit(); // proceed with update
+                    } else {
+                        $("#passwordError").removeClass("d-none");
+                    }
+                }
+            });
+        });
+
+    });
+
+
 
     $(function () {
         $('#inventoryTable').DataTable({

@@ -397,6 +397,38 @@
   </div>
 </div>
 
+<!-- GLOBAL PASSWORD CONFIRMATION MODAL -->
+<div class="modal fade" id="confirmEditPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">Confirm Changes</h5>
+                <button class="btn-close btn-close-white" data-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Please enter your password to continue editing this product.</p>
+
+                <input type="password" id="editConfirmPassword" class="form-control"
+                       placeholder="Enter password">
+
+                <small id="passwordError" class="text-danger d-none">
+                    Incorrect password.
+                </small>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" id="confirmPasswordBtn">Confirm</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
 @push('js')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -527,14 +559,68 @@ document.addEventListener('DOMContentLoaded', function() {
     /* =========================================================
        SECTION 3 — SAVE CHANGES → PASSWORD CONFIRMATION
     ========================================================= */
+    /* =========================================================
+    SECTION 3 — SAVE CHANGES → PASSWORD CONFIRMATION
+    ========================================================= */
+
+    let activeEditForm = null; // store current product form
 
     document.querySelectorAll('.btn-save-changes').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const pid = btn.dataset.product;
-            const form = document.getElementById('editProductForm' + pid);
-            form.requestSubmit();  // best practice
+        btn.addEventListener('click', function() {
+
+            const pid = this.dataset.product;
+            activeEditForm = document.getElementById('editProductForm' + pid);
+
+            // OPEN PASSWORD MODAL
+            document.getElementById('editConfirmPassword').value = "";
+            document.getElementById('passwordError').classList.add('d-none');
+
+            $('#confirmEditPasswordModal').modal('show');
         });
     });
+
+
+    // Confirm button inside modal
+    document.getElementById('confirmPasswordBtn').addEventListener('click', function () {
+
+        const password = document.getElementById('editConfirmPassword').value;
+
+        if (!password.trim()) {
+            document.getElementById('passwordError').innerText = "Password required.";
+            document.getElementById('passwordError').classList.remove('d-none');
+            return;
+        }
+
+        // AJAX password check
+        fetch("{{ route('check.password') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": "{{ csrf_token() }}"
+            },
+            body: JSON.stringify({ password: password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.valid) {
+
+                // CLOSE MODAL
+                $('#confirmEditPasswordModal').modal('hide');
+
+                // SUBMIT THE FORM
+                if (activeEditForm) {
+                    activeEditForm.submit();
+                }
+
+            } else {
+                // WRONG PASSWORD
+                document.getElementById('passwordError').innerText = "Incorrect password.";
+                document.getElementById('passwordError').classList.remove('d-none');
+            }
+        })
+        .catch(err => console.error(err));
+    });
+
 
     /* =========================================================
        SECTION 4 — DATATABLES
@@ -586,8 +672,8 @@ document.getElementById('productName').addEventListener('input', function () {
     font-size:22px;
 }
 
-.kpi-1 { background:#eaf9ee; border:1px solid #008b21; }
-.kpi-3 { background:#eaf3ff; border:1px solid #00478f; }
+.kpi-3 { background:#eaf9ee; border:1px solid #008b21; }
+.kpi-1 { background:#eaf3ff; border:1px solid #00478f; }
 .kpi-2 { background:#faf0ff; border:1px solid #460083; }
 .kpi-4 { background:#fff2f2; border:1px solid #a10000; }
 </style>

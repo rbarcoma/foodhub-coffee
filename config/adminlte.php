@@ -264,16 +264,24 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => 'home',
+    
+    // auth pages
     'logout_url' => 'logout',
     'login_url' => 'login',
+
+    // register
     'register_url' => true,
     'register_url' => 'register',
+    'profile_url' => true,
+
+    'disable_darkmode_routes' => true,
+
+    // password reset  routes
     'password_reset_url' => 'password/reset',
     'password_email_url' => 'password/email',
-    'profile_url' => false,
-    'disable_darkmode_routes' => false,
 
+    //dashboard
+    'dashboard_url' => 'home',
 
     /*
     |--------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 @section('title', 'Profile')
 
 @section('content_header')
-    <h1>Profile</h1>
+    <h1 class="font-weight-bold">Profile</h1>
     <p class="text-muted">Manage your profile and view login history</p>
 @stop
 
@@ -136,9 +136,6 @@
                     @endforelse
                 </tbody>
             </table>
-            <div class="d-flex justify-content-end">
-                {{ $loginHistories->links() }}
-            </div>
         </div>
     </div>
 </div>
@@ -307,6 +304,8 @@
 .card { border-radius: 8px; }
 .form-control[readonly] { background: #f5f5f5; border: 1px solid #eee; }
 </style>
+
+
 @stop
 
 @section('js')
@@ -318,6 +317,9 @@ function previewAvatar(e){
     if (!file) { img.style.display='none'; return; }
     img.style.display = 'block';
     img.src = URL.createObjectURL(file);
+
+
+
 }
 </script>
 <script>
@@ -419,6 +421,10 @@ document.addEventListener("DOMContentLoaded", function () {
     initialValidate();
 });
 
+    // FULL NAME — allow letters and spaces only
+    $(document).on("input", "input[name='name']", function () {
+        this.value = this.value.replace(/[^A-Za-z\s]/g, "");
+    });
 
     @if($activeSession)
         const loginAt = new Date("{{ $activeSession->login_at }}");
@@ -438,9 +444,7 @@ document.addEventListener("DOMContentLoaded", function () {
         setInterval(updateDuration, 1000);
     @endif
 
-
-
-    $(function () {
+$(function () {
         $('#LoginHistoryTable').DataTable({
             responsive: true,
             autoWidth: true,
@@ -453,5 +457,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 </script>
 
-
 @stop
+
+

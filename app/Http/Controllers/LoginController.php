@@ -9,7 +9,7 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
 class LoginController extends Controller
 {
-    use AuthenticatesUsers;  // 🔥 THIS IS THE KEY!
+    use AuthenticatesUsers; 
 
     protected function authenticated(Request $request, $user)
     {

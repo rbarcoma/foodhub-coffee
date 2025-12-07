@@ -109,7 +109,7 @@ class ManageInventoryController extends Controller
             'type' => $validated['type'],
             'quantity_unit' => $validated['quantity_unit'],
             'reorder_level' => $validated['reorder_level'],
-            'total_stock' => 0, 
+            'total_stock' => 0,
             'status' => 'Out of Stock',
         ]);
 
@@ -195,12 +195,12 @@ class ManageInventoryController extends Controller
         $diff = round($newQty - $oldQty, 2);
 
         $batch->update([
-            'title' => $validated['title'],
-            'quantity' => round($newQty, 2),
-            'unit_cost' => round($validated['unit_cost'], 2),
-            'supplier' => $validated['supplier'] ?? null,
-            'obtained_date' => $validated['obtained_date'] ?? null,
-            'expiry_date' => $validated['expiry_date'] ?? null,
+            'title'        => $validated['title'],
+            'quantity'     => round($newQty, 2),
+            'unit_cost'    => round($validated['unit_cost'], 2),
+            'supplier'     => $validated['supplier'] ?? $batch->supplier,
+            'obtained_date'=> $validated['obtained_date'] ?? $batch->obtained_date,
+            'expiry_date'  => $validated['expiry_date'] ?? $batch->expiry_date,
         ]);
 
         $item->total_stock = round((float)$item->total_stock + $diff, 2);

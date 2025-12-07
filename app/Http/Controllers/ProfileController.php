@@ -48,7 +48,7 @@ class ProfileController extends Controller
 
         foreach ($allLogs as $log) {
             $duration = $log->duration_seconds ?? 0;
-            $hours = $duration / 3600; // convert seconds to hours
+            $hours = $duration / 3600;
 
             if ($log->login_at) {
                 // Weekly summary
@@ -56,13 +56,11 @@ class ProfileController extends Controller
                     $weeklyHours += $hours;
                     $weeklyDays++;
                 }
-
                 // Monthly summary
                 if ($log->login_at->isCurrentMonth()) {
                     $monthlyHours += $hours;
                     $monthlyDays++;
                 }
-
                 // Yearly summary
                 if ($log->login_at->isCurrentYear()) {
                     $yearlyHours += $hours;
@@ -96,7 +94,6 @@ class ProfileController extends Controller
             'hire_date' => 'nullable|date',
             'avatar' => 'nullable|image|max:2048'
         ]);
-
 
         // handle avatar
         if ($request->hasFile('avatar')) {
@@ -132,7 +129,7 @@ class ProfileController extends Controller
                 'regex:/[a-z]/',
                 'regex:/[A-Z]/',
                 'regex:/[0-9]/',
-                'regex:/[@$!%*#?&]/', 
+                'regex:/[@$!%*#?&]/',
                 'confirmed'
             ],
         ], [

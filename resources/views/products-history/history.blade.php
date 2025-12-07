@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
     .kpi-1 { background:#eaf9ee; border:1px solid #005312; }
     .kpi-2 { background:#fffeea; border:1px solid #696800; }
     .kpi-3 { background:#faf0ff; border:1px solid #39006b; }
-    .kpi-4 { background:#fff2f2; border:1px solid #770000; }
+    .kpi-4 { background:#eaf3ff; border:1px solid #00478f; }
 </style>
 
 @endsection

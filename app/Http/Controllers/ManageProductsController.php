@@ -44,6 +44,7 @@ class ManageProductsController extends Controller
 
     public function store(Request $request)
     {
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
@@ -129,7 +130,7 @@ class ManageProductsController extends Controller
     }
 
 
-public function showHistory()
+    public function showHistory()
     {
         // ALL LOGS (latest first)
         $logs = ProductHistoryLog::with('user')->orderBy('created_at', 'desc')->get();
