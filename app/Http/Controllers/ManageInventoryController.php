@@ -124,7 +124,7 @@ class ManageInventoryController extends Controller
     $validated = $request->validate([
         'item_id' => 'required|exists:inventory_items,id',
         'title' => 'required|string|max:255',
-        'quantity' => 'required|numeric|min:0.01', // changed to numeric
+        'quantity' => 'required|numeric|min:0.01',
         'unit_cost' => 'required|numeric|min:0',
         'supplier' => 'nullable|string|max:255',
         'obtained_date' => 'nullable|date',
@@ -143,7 +143,6 @@ class ManageInventoryController extends Controller
 
     $item = InventoryItem::find($validated['item_id']);
 
-    // add using float rounding
     $item->total_stock = round((float)$item->total_stock + (float)$validated['quantity'], 2);
     $item->save();
     $item->updateStatus();
@@ -153,7 +152,7 @@ class ManageInventoryController extends Controller
         return redirect()->back()->with('success', 'Batch added successfully!');
     }
 
-    //  UPDATE ITEM
+    // UPDATE ITEM
     public function updateItem(Request $request, $id)
     {
         $validated = $request->validate([
@@ -162,18 +161,26 @@ class ManageInventoryController extends Controller
             'quantity_unit' => 'required|string|max:100',
             'absolute_total_stock' => 'required|numeric|min:0',
             'reorder_level' => 'required|integer|min:1',
+            'note' => 'nullable|string',
         ]);
 
         $item = InventoryItem::findOrFail($id);
-        $item->update($validated);
-        $item->updateStatus();
+
+        $item->item_category = $validated['item_category'];
+        $item->type = $validated['type'];
+        $item->quantity_unit = $validated['quantity_unit'];
+        $item->reorder_level = $validated['reorder_level'];
+        $item->note = $validated['note'] ?? null;
+
         $item->total_stock = round((float)$validated['absolute_total_stock'], 2);
 
-
+        $item->updateStatus();
+        $item->save();
         $this->refreshAffectedProducts($item);
 
         return redirect()->back()->with('success', 'Item updated successfully!');
     }
+
 
     //  UPDATE BATCH
     public function updateBatch(Request $request, $id)

@@ -161,8 +161,8 @@ return [
 
     'layout_topnav' => null,
     'layout_boxed' => null,
-    'layout_fixed_sidebar' => 'fixed',
-    'layout_fixed_navbar' => null,
+    'layout_fixed_sidebar' => true,
+    'layout_fixed_navbar' => true,
     'layout_fixed_footer' => null,
     'layout_dark_mode' => null,
 
@@ -264,7 +264,7 @@ return [
     */
 
     'use_route_url' => false,
-    
+
     // auth pages
     'logout_url' => 'logout',
     'login_url' => 'login',

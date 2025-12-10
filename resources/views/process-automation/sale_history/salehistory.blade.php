@@ -59,8 +59,8 @@
 
     {{-- ========== DAILY SALE HISTORY TABLE ========== --}}
     <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="m-0 font-weight-bold">Daily Sale History Table</h6>
+        <div class="card-header d-flex align-items-center">
+            <h6 class="m-0 font-weight-bold flex-grow-1">Daily Sale History Table</h6>
             <div class="dropdown">
                 <button class="btn btn-dark dropdown-toggle" type="button" data-toggle="dropdown">
                     Export Reports

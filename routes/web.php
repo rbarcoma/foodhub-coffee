@@ -31,11 +31,6 @@ use Illuminate\Http\Request;
 |
 */
 
-
-// Route::get('/otp/verify', [OtpController::class, 'showVerifyForm'])->name('otp.verify');
-// Route::post('/otp/verify', [OtpController::class, 'verifyOtp'])->name('otp.verify.submit');
-// Route::post('/password/otp-send', [OtpController::class, 'sendOtp'])->name('otp.send');
-
 // Send OTP
 Route::post('/password/otp-send', [OtpController::class, 'sendOtp'])->name('otp.send');
 
@@ -50,7 +45,7 @@ Route::get('/', function () {
 });
 
 Route::get('/logout', function() {
-    abort(404); // Disable GET logout
+    abort(404);
 });
 
 Auth::routes();
@@ -188,5 +183,5 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout.custom');
 
-    
+
 });

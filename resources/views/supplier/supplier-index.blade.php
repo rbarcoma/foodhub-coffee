@@ -28,8 +28,8 @@
 @endif
 
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h6 class="font-weight-bold m-0">Supplier Details Table</h6>
+    <div class="card-header bg-white d-flex align-items-center">
+        <h6 class="fw-bold m-0 flex-grow-1 font-weight-bold">Supplier Details Table</h6>
         <button class="btn btn-dark btn-sm" data-toggle="modal" data-target="#addSupplierModal">
             + Add New Supplier
         </button>

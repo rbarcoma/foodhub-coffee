@@ -85,6 +85,7 @@
                         <th>Total Stock</th>
                         <th>Reorder Level</th>
                         <th>Status</th>
+                        <th>Note</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -94,7 +95,7 @@
                             <td>{{ $item->item_category }}</td>
                             <td>{{ $item->type }}</td>
                             <td>{{ $item->quantity_unit }}</td>
-                           <td>{{ number_format($item->total_stock, 2) }} {{ $item->quantity_unit }}</td>
+                            <td>{{ number_format($item->total_stock, 2) }} {{ $item->quantity_unit }}</td>
                             <td>{{ $item->reorder_level }}</td>
                             <td>
                                 @if($item->status === 'Available')
@@ -105,6 +106,7 @@
                                     <span class="badge bg-danger">{{ $item->status }}</span>
                                 @endif
                             </td>
+                            <td>{{ $item->note ?? '' }}</td>
                             <td>
                                 <!-- EDIT -->
                                 <button class="btn btn-sm btn-outline-primary"
@@ -201,36 +203,34 @@
                                             <h5 class="modal-title" id="editItemModalLabel{{ $item->id }}">Edit Inventory Item</h5>
                                             <button type="button" class="btn-close btn-close-white" data-dismiss="modal"></button>
                                         </div>
-
                                         <div class="modal-body">
                                             <div class="mb-3">
                                                 <label class="form-label">Item Category</label>
                                                 <input type="text" name="item_category" value="{{ $item->item_category }}" class="form-control" required>
                                             </div>
-
                                             <div class="mb-3">
                                                 <label class="form-label">Type</label>
                                                 <input type="text" name="type" value="{{ $item->type }}" class="form-control" required>
                                             </div>
-
                                             <div class="mb-3">
                                                 <label class="form-label">Quantity Unit</label>
                                                 <input type="text" name="quantity_unit" value="{{ $item->quantity_unit }}" class="form-control" required>
                                             </div>
-
                                             <div class="mb-3">
                                                 <label class="form-label">Total Stock</label>
                                                 <input type="number" value="{{ $item->total_stock }}" class="form-control" disabled>
 
                                                 <input type="hidden" name="absolute_total_stock" value="{{ $item->total_stock }}">
                                             </div>
-
                                             <div class="mb-3">
                                                 <label class="form-label">Reorder Level</label>
                                                 <input type="number" name="reorder_level" value="{{ $item->reorder_level }}" class="form-control" min="1" required>
                                             </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Note</label>
+                                                <textarea name="note" class="form-control" placeholder="e.g. changes, corrections">{{ $item->note }}</textarea>
+                                            </div>
                                         </div>
-
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                             <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -252,7 +252,7 @@
 <div class="card shadow-sm mb-4 border-0">
     <div class="card-body">
 
-        <h6 class="font-weight-bold mb-3 ">Stock Availability</h6>
+        <h6 class="font-weight-bold mb-3 ">Most Sold Stocks</h6>
 
         @php
             $stocks = $mostUsed->take(9)->values();

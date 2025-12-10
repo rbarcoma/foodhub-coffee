@@ -93,7 +93,7 @@
         <tbody>
             @foreach ($sale->items as $i)
             <tr>
-                <td>{{ $i->product->name }}</td>
+                <td class="center">{{ $i->product->name }}</td>
                 <td class="center">{{ $i->quantity }}</td>
                 <td class="center">₱ {{ number_format($i->price, 2) }}</td>
                 <td class="center">₱ {{ number_format($i->subtotal, 2) }}</td>
