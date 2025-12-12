@@ -10,4 +10,12 @@ class ResetPasswordController extends Controller
     use ResetsPasswords;
 
     protected $redirectTo = '/login';
+
+    protected function sendResetResponse($response)
+    {
+        auth()->logout();
+
+        return redirect()->route('login')
+            ->with('status', trans($response));
+    }
 }

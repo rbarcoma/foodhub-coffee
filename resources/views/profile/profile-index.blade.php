@@ -158,7 +158,7 @@
 
                 <div class="mb-3">
                     <label class="form-label">Contact</label>
-                    <input type="text" name="contact" value="{{ old('contact', $user->contact) }}" class="form-control" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <input type="text" name="contact" value="{{ old('contact', $user->contact) }}" class="form-control" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Enter Contact Number">
                 </div>
 
                 <div class="mb-3">

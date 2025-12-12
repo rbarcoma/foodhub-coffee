@@ -49,7 +49,7 @@ class ManageProductsController extends Controller
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'cost' => 'required|numeric|min:0',
-            'status' => ['required', Rule::in(['Available', 'Unavailable', 'Discontinued'])],
+            'status' => ['required', Rule::in(['Available', 'Discontinued'])],
 
             'inventory_item_id'   => 'required|array|min:1',
             'inventory_item_id.*' => 'required|integer|exists:inventory_items,id',

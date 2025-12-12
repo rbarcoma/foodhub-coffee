@@ -31,6 +31,11 @@ use Illuminate\Http\Request;
 |
 */
 
+
+// Route::get('/otp/verify', [OtpController::class, 'showVerifyForm'])->name('otp.verify');
+// Route::post('/otp/verify', [OtpController::class, 'verifyOtp'])->name('otp.verify.submit');
+// Route::post('/password/otp-send', [OtpController::class, 'sendOtp'])->name('otp.send');
+
 // Send OTP
 Route::post('/password/otp-send', [OtpController::class, 'sendOtp'])->name('otp.send');
 
@@ -45,7 +50,7 @@ Route::get('/', function () {
 });
 
 Route::get('/logout', function() {
-    abort(404);
+    abort(404); // Disable GET logout
 });
 
 Auth::routes();
@@ -110,8 +115,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/manage-inventory/supplier/add', 'addSupplier')->name('inventory.addSupplier');
         Route::put('/manage-inventory/supplier/update/{id}', 'updateSupplier')->name('inventory.updateSupplier');
         Route::delete('/manage-inventory/supplier/delete/{id}', 'deleteSupplier')->name('inventory.deleteSupplier');
-
-        Route::get('/manage-inventory/logs', 'viewLogs')->name('inventory.logs');
     });
 
     Route::controller(ManageProductsController::class)->middleware('auth')->group(function () {
@@ -183,5 +186,24 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout.custom');
 
+
+    // Assuming your inventory routes are protected by middleware (e.g., 'auth')
+    Route::middleware(['auth'])->group(function () {
+
+        // --- INVENTORY MANAGEMENT ROUTES ---
+        // Route for the main inventory index (already exists, but just for context)
+        Route::get('/inventory', [ManageInventoryController::class, 'index'])->name('inventory.index');
+
+        // ** NEW: Manual Deduction Route **
+        Route::post('/inventory/batch/deduct', [ManageInventoryController::class, 'deductBatch'])->name('inventory.deductBatch');
+
+        // ** NEW: Inventory History Log Route **
+        Route::get('/inventory/history', [ManageInventoryController::class, 'historyLogs'])->name('inventory.history');
+        // (Other existing routes like /inventory/addItem, /inventory/addBatch, etc., are here)
+
+        // --- SALES ROUTES ---
+        // (Existing routes mo para sa Sales, kung nasaan man sila)
+        // E.g., Route::get('/sales', [SaleController::class, 'index'])->name('sales.create');
+    });
 
 });

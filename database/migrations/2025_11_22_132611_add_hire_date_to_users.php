@@ -8,9 +8,11 @@ class AddHireDateToUsers extends Migration
 {
     public function up()
     {
+        if (!Schema::hasColumn('users', 'hire_date')) {
         Schema::table('users', function (Blueprint $table) {
-            $table->date('hire_date')->nullable()->after('avatar'); // or after('email')
+            $table->date('hire_date')->nullable()->after('avatar');
         });
+    }
     }
 
     public function down()

@@ -13,9 +13,11 @@ return new class extends Migration
     {
         Schema::create('inventory_batches', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('item_id')->constrained('inventory_items')->onDelete('cascade');
+
+            $table->foreignId('inventory_item_id')->constrained('inventory_items')->onDelete('cascade');
+
             $table->string('title');
-            $table->integer('quantity');
+            $table->decimal('quantity', 10, 2);
             $table->decimal('unit_cost', 10, 2);
             $table->string('supplier')->nullable();
             $table->date('obtained_date')->nullable();
@@ -29,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('inventory_batches');
     }
 };

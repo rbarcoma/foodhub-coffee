@@ -9,10 +9,10 @@ return new class extends Migration {
     {
         Schema::create('product_requirements', function (Blueprint $table) {
             $table->id();
-            $table->string('requirement_code')->nullable(); 
+            $table->string('requirement_code')->nullable();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->foreignId('inventory_item_id')->constrained('inventory_items')->cascadeOnDelete();
-            $table->decimal('quantity_used', 10, 3)->default(0); 
+            $table->decimal('quantity_used', 10, 3)->default(0);
             $table->timestamps();
         });
     }

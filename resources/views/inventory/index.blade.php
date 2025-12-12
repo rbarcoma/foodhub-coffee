@@ -193,7 +193,7 @@
                         <!-- EDIT MODAL -->
                         <div class="modal fade" id="editItemModal{{ $item->id }}" tabindex="-1"
                             aria-labelledby="editItemModalLabel{{ $item->id }}" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-dialog modal-md modal-dialog-centered">
                                 <div class="modal-content border-0 shadow-sm">
                                     <form class="editItemForm" data-id="{{ $item->id }}" action="{{ route('inventory.updateItem', $item->id) }}" method="POST">
                                         @csrf
@@ -248,7 +248,6 @@
 
 
 {{-- Most Used Stocks --}}
-
 <div class="card shadow-sm mb-4 border-0">
     <div class="card-body">
 
@@ -271,7 +270,11 @@
                             <div class="mb-2">
                                 <strong>{{ $index + 1 }}.</strong>
                                 <span class="text-capitalize">{{ $stocks[$index]->item_category }}</span>
-                                <span class="text-muted">— {{ number_format($stocks[$index]->total_used) }} used</span>
+
+                                {{-- FIX: Display as float with 2 decimals --}}
+                                <span class="text-muted">
+                                    — {{ number_format($stocks[$index]->total_used, 2) }} used
+                                </span>
                             </div>
                         @endif
 
@@ -398,7 +401,15 @@
 
                                                 <div class="mb-3">
                                                     <label class="form-label">Supplier</label>
-                                                    <input type="text" name="supplier" value="{{ $batch->supplier }}" class="form-control">
+                                                    <select name="supplier" class="form-control">
+                                                        <option value="">Select Supplier</option>
+                                                        @foreach ($suppliers as $supplier)
+                                                            <option value="{{ $supplier->company_name }}"
+                                                                {{ $batch->supplier == $supplier->company_name ? 'selected' : '' }}>
+                                                                {{ $supplier->company_name }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
 
                                                 <div class="mb-3">

@@ -297,7 +297,7 @@
                         <label class="form-label">Status</label>
                         <select name="status" class="form-control form-control h-30 w-100 req-select-inventory ml-10" required>
                             <option value="Available" {{ $product->status=='Available' ? 'selected' : '' }}>Available</option>
-                            {{-- <option value="Unavailable" {{ $product->status=='Unavailable' ? 'selected' : '' }}>Unavailable</option> --}}
+                            {{-- <option value="Unavailable" ... --}}
                             <option value="Discontinued" {{ $product->status=='Discontinued' ? 'selected' : '' }}>Discontinued</option>
                         </select>
                     </div>
@@ -376,7 +376,7 @@
                         <option value="{{ $it->id }}"
                             data-label="{{ $it->item_category }}"
                             data-unit="{{ $it->quantity_unit }}">
-                            {{ $it->item_category }} ({{ $it->quantity_unit }}) — stock: {{ $it->total_stock }}
+                            {{ $it->item_category }} ({{ $it->quantity_unit }}) — stock: {{ $it->total_stock }} 
                         </option>
 
                     @endforeach

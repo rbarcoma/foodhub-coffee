@@ -12,12 +12,15 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\ProductRequirement;
 use App\Models\InventoryLog;
+use App\Traits\LogInventoryTrait;
+use App\Models\InventoryBatch;
 use PDF;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\SalesExport;
 
 class SaleController extends Controller
 {
+    use LogInventoryTrait; 
 
     public function index(Request $request)
     {
@@ -207,14 +210,51 @@ class SaleController extends Controller
                     $inv = $req->inventoryItem;
                     if (!$inv) continue;
 
-                    $deduct = $req->quantity_used * $c['quantity'];
-                    $inv->total_stock = max(0, $inv->total_stock - $deduct);
-                    $inv->save();
+                    $neededQty = $req->quantity_used * $c['quantity'];
 
+                    // --- FIFO BATCH DEDUCTION START ---
+                    // Kunin ang mga batches na may laman pa, unahin ang malapit ma-expire
+                    $batches = InventoryBatch::where('inventory_item_id', $inv->id)
+                                ->where('quantity', '>', 0)
+                                ->orderBy('expiry_date', 'asc')
+                                ->orderBy('obtained_date', 'asc')
+                                ->get();
+
+                    $remainingNeeded = $neededQty;
+
+                    foreach ($batches as $batch) {
+                        if ($remainingNeeded <= 0) break;
+
+                        // Determine kung ilan ang kukunin sa batch na ito
+                        $pull = min($batch->quantity, $remainingNeeded);
+                        $oldBatchQty = $batch->quantity; // for reference only if needed
+                        $oldItemTotal = $inv->total_stock;
+                        // Update Batch
+                        $batch->quantity -= $pull;
+                        $batch->save();
+                        // Update Main Item & Log AGAD (Per batch log ito para accurate ang tracking)
+                        // Note: Update natin ang inv total stock per pull para tugma ang logs
+                        $inv->total_stock = max(0, $inv->total_stock - $pull);
+                        $inv->save();
+                        // Log Sale
+                        $this->createInventoryLog(
+                            $inv->id,
+                            $batch->id,
+                            'sale',
+                            -$pull,
+                            ($pull * $batch->unit_cost),
+                            $oldItemTotal,
+                            $inv->total_stock,
+                            "Sold via Sale: " . $sale->sale_code
+                        );
+                        $remainingNeeded -= $pull;
+                    }
+
+                    // Ensure status update
                     if (method_exists($inv, 'updateStatus')) {
                         $inv->updateStatus();
                     }
-
+                    // Refresh affected products availability
                     $affectedProducts = \App\Models\Product::whereHas('requirements', function ($q) use ($inv) {
                         $q->where('inventory_item_id', $inv->id);
                     })->get();

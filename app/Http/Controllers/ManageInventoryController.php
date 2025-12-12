@@ -62,16 +62,16 @@ class ManageInventoryController extends Controller
             ? $items->where('status', 'Out of Stock')->count()
             : 0;
 
-       $mostUsed = DB::table('inventory_items as inv')
-            ->leftJoin('product_requirements as req', 'req.inventory_item_id', '=', 'inv.id')
-            ->leftJoin('sale_items as si', 'si.product_id', '=', 'req.product_id')
+        $mostUsed = InventoryLog::where('movement_type', 'sale')
+            ->join('inventory_items', 'inventory_logs.inventory_item_id', '=', 'inventory_items.id')
             ->select(
-                'inv.id',
-                'inv.item_category',
-                DB::raw('COALESCE(SUM(si.quantity * req.quantity_used), 0) as total_used')
+                'inventory_items.id',
+                'inventory_items.item_category',
+                DB::raw('SUM(ABS(inventory_logs.quantity_change)) as total_used')
             )
-            ->groupBy('inv.id', 'inv.item_category')
+            ->groupBy('inventory_items.id', 'inventory_items.item_category')
             ->orderByDesc('total_used')
+            ->take(10)
             ->get();
 
 
@@ -121,33 +121,48 @@ class ManageInventoryController extends Controller
     // ADD BATCH ITEM
     public function addBatch(Request $request)
     {
-    $validated = $request->validate([
-        'item_id' => 'required|exists:inventory_items,id',
-        'title' => 'required|string|max:255',
-        'quantity' => 'required|numeric|min:0.01',
-        'unit_cost' => 'required|numeric|min:0',
-        'supplier' => 'nullable|string|max:255',
-        'obtained_date' => 'nullable|date',
-        'expiry_date' => 'nullable|date|after_or_equal:obtained_date',
-    ]);
+        $validated = $request->validate([
+            'item_id' => 'required|exists:inventory_items,id',
+            'title' => 'required|string|max:255',
+            'quantity' => 'required|numeric|min:0.01',
+            'unit_cost' => 'required|numeric|min:0',
+            'supplier' => 'nullable|string|max:255',
+            'obtained_date' => 'nullable|date',
+            'expiry_date' => 'nullable|date|after_or_equal:obtained_date',
+        ]);
 
-    $batch = InventoryBatch::create([
-        'inventory_item_id' => $validated['item_id'],
-        'title' => $validated['title'],
-        'quantity' => round((float)$validated['quantity'], 2),
-        'unit_cost' => round((float)$validated['unit_cost'], 2),
-        'supplier' => $validated['supplier'] ?? '',
-        'obtained_date' => $validated['obtained_date'] ?? null,
-        'expiry_date' => $validated['expiry_date'] ?? null,
-    ]);
+        $batch = InventoryBatch::create([
+            'inventory_item_id' => $validated['item_id'],
+            'title' => $validated['title'],
+            'quantity' => round((float)$validated['quantity'], 2),
+            'unit_cost' => round((float)$validated['unit_cost'], 2),
+            'supplier' => $validated['supplier'] ?? '',
+            'obtained_date' => $validated['obtained_date'] ?? null,
+            'expiry_date' => $validated['expiry_date'] ?? null,
+        ]);
 
-    $item = InventoryItem::find($validated['item_id']);
+        $item = InventoryItem::find($validated['item_id']);
+        $oldTotal = $item->total_stock; // RECORD OLD TOTAL
 
-    $item->total_stock = round((float)$item->total_stock + (float)$validated['quantity'], 2);
-    $item->save();
-    $item->updateStatus();
+        $item->total_stock = round((float)$item->total_stock + (float)$validated['quantity'], 2);
+        $item->save();
+        $item->updateStatus();
 
-    $this->refreshAffectedProducts($item);
+        $this->refreshAffectedProducts($item);
+
+        // --- AUTO LOG (ADD) ---
+        $this->createInventoryLog(
+            $item->id,
+            $batch->id,
+            'add',
+            $batch->quantity,
+            ($batch->quantity * $batch->unit_cost),
+            $oldTotal,
+            $item->total_stock,
+            "Added new batch: " . $batch->title
+        );
+
+
 
         return redirect()->back()->with('success', 'Batch added successfully!');
     }
@@ -218,6 +233,74 @@ class ManageInventoryController extends Controller
         $this->refreshAffectedProducts($item);
 
         return redirect()->back()->with('success', 'Batch updated successfully!');
+    }
+
+    public function deductBatch(Request $request)
+    {
+        $validated = $request->validate([
+            'batch_id' => 'required|exists:inventory_batches,id',
+            'quantity' => 'required|numeric|min:0.01',
+            'reason'   => 'required|string|max:255',
+        ]);
+
+        $batch = InventoryBatch::findOrFail($validated['batch_id']);
+        $item = InventoryItem::find($batch->inventory_item_id);
+
+        if ($batch->quantity < $validated['quantity']) {
+            return redirect()->back()->with('error', 'Insufficient batch quantity.');
+        }
+
+        $oldTotal = $item->total_stock;
+        $deductQty = round((float)$validated['quantity'], 2);
+
+        // Deduct from Batch
+        $batch->quantity = round($batch->quantity - $deductQty, 2);
+        $batch->save();
+
+        // Deduct from Main Item
+        $item->total_stock = max(0, round($item->total_stock - $deductQty, 2));
+        $item->save();
+        $item->updateStatus();
+
+        $this->refreshAffectedProducts($item);
+
+        // --- AUTO LOG (DEDUCT) ---
+        $this->createInventoryLog(
+            $item->id,
+            $batch->id,
+            'deduct',
+            -$deductQty,
+            ($deductQty * $batch->unit_cost),
+            $oldTotal,
+            $item->total_stock,
+            $validated['reason']
+        );
+
+        return redirect()->back()->with('success', 'Stock deducted successfully!');
+    }
+
+    public function historyLogs(Request $request)
+    {
+        // Make sure to import the InventoryLog model at the top: use App\Models\InventoryLog;
+        $query = \App\Models\InventoryLog::with(['item', 'batch', 'user'])->latest();
+
+        // Add search filter if needed
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where('movement_id', 'like', "%$search%")
+                ->orWhereHas('item', function($q) use ($search){
+                    $q->where('item_category', 'like', "%$search%");
+                });
+        }
+
+        // Filter by type
+        if ($request->has('type') && $request->type != 'all') {
+            $query->where('movement_type', $request->type);
+        }
+
+        $logs = $query->paginate(15);
+
+        return view('inventory.history', compact('logs'));
     }
 
     // DELETE BATCH
@@ -315,5 +398,33 @@ class ManageInventoryController extends Controller
 
         return redirect()->back()->with('success', 'Supplier deleted successfully!');
     }
+
+    protected function createInventoryLog(
+        $inventoryItemId,
+        $batchId,
+        $movementType,
+        $quantity,
+        $value,
+        $oldTotal,
+        $newTotal,
+        $remarks = null
+    ) {
+        return InventoryLog::create([
+            'movement_id'        => uniqid('MVT'), // REQUIRED, UNIQUE
+            'inventory_item_id'  => $inventoryItemId,
+            'inventory_batch_id' => $batchId,
+            'user_id'            => Auth::id(),
+
+            // MATCH MIGRATION COLUMNS
+            'movement_type'      => $movementType,
+            'quantity_change'    => $quantity,
+            'cost'               => $value,
+            'old_quantity'       => $oldTotal,
+            'new_quantity'       => $newTotal,
+            'reason'             => $remarks,
+            'movement_date'      => now(),
+        ]);
+    }
+
 
 }
